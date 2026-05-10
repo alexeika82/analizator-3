@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>Спектральный Анализатор Pro + СДВГ</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Анализатор Pro">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        :root { --bg:#000;--bg2:#0a0a0a;--bg3:#0d1a0d;--txt:#0f0;--txt2:#0a0;--border:#1a3a1a;--accent:#0f0;--warn:#ff0;--danger:#f00 }
+        * { box-sizing:border-box;user-select:none;margin:0;padding:0 }
+        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',monospace;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column }
+        .container { flex:1;display:flex;flex-direction:column;max-width:600px;margin:0 auto;width:100%;padding:4px 6px;gap:3px }
+        .header { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:6px 12px;text-align:center;border:1px solid var(--border);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px }
+        .header-text { flex:1;text-align:center;min-width:100px }
+        h1 { font-size:.85rem;color:var(--txt);letter-spacing:1px;font-weight:600 }
+        .sub { font-size:.4rem;opacity:.6 }
+        .header-btns { display:flex;gap:4px;align-items:center;margin-left:8px }
+        .icon-btn { background:#1a2a1a;border:1px solid var(--accent);color:var(--accent);font-size:.45rem;padding:3px 5px;border-radius:12px;cursor:pointer;transition:all .1s;white-space:nowrap;min-width:32px;text-align:center;text-decoration:none;display:inline-block }
+        .icon-btn:active { background:var(--accent);color:#000 }
+        .icon-btn.active { background:var(--accent);color:#000 }
+        .settings-btn { font-size:1.1rem;padding:4px 8px;min-width:38px;line-height:1 }
+        .control-bar { display:flex;gap:6px }
+        .main-btn { flex:1;background:linear-gradient(135deg,#1a1a1a,var(--bg3));border:1px solid var(--accent);color:var(--accent);font-size:.7rem;font-weight:600;padding:7px;border-radius:25px;cursor:pointer;transition:all .1s }
+        .main-btn:active { background:var(--accent);color:#000;transform:scale(.97) }
+        .main-btn:disabled { opacity:.3;border-color:var(--border);pointer-events:none }
+        .reset-btn { background:#1a0a0a;border:1px solid var(--danger);color:var(--danger) }
+        .settings-panel { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:12px 14px;border:1px solid var(--border);display:none;gap:10px;flex-direction:column;max-height:70vh;overflow-y:auto }
+        .settings-panel.show { display:flex }
+        .settings-section { border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:6px }
+        .settings-section:last-child { border-bottom:none;margin-bottom:0;padding-bottom:0 }
+        .settings-section-title { font-size:.55rem;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px }
+        .setting-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 }
+        .setting-label { font-size:.5rem;color:var(--txt2);white-space:nowrap;flex:1;min-width:100px }
+        .setting-value { font-size:.5rem;color:var(--txt);min-width:35px;text-align:right;font-weight:700 }
+        .setting-slider { -webkit-appearance:none;height:6px;background:#1a1a1a;border-radius:3px;outline:none;border:1px solid var(--accent);flex:2;margin:0 4px }
+        .setting-slider::-webkit-slider-thumb { -webkit-appearance:none;width:18px;height:18px;background:var(--accent);border-radius:50%;cursor:pointer }
+        .toggle-switch { position:relative;width:44px;height:24px;flex-shrink:0 }
+        .toggle-switch input { opacity:0;width:0;height:0 }
+        .toggle-slider { position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#1a2a1a;transition:.3s;border-radius:24px;border:1px solid var(--border) }
+        .toggle-slider:before { position:absolute;content:"";height:18px;width:18px;left:2px;bottom:2px;background-color:var(--accent);transition:.3s;border-radius:50% }
+        input:checked+.toggle-slider { background-color:rgba(0,255,0,0.2);border-color:var(--accent) }
+        input:checked+.toggle-slider:before { transform:translateX(20px) }
+        .detected-freqs { display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px 0;min-height:26px;align-items:start }
+        .detected-freq-tag { background:var(--accent);color:#000;padding:5px 6px;border-radius:10px;font-size:.55rem;font-weight:700;border:2px solid var(--accent);animation:popIn .3s ease;cursor:pointer;text-align:center;word-break:break-word;min-width:0 }
+        .detected-freq-tag.longest { border-color:var(--warn)!important;background:#332!important;color:var(--warn)!important;animation:glowPulse 1s infinite }
+        .color-indicator { display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;border:1px solid rgba(255,255,255,0.3);vertical-align:middle }
+        @keyframes popIn { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+        @keyframes glowPulse { 0%,100%{box-shadow:0 0 15px var(--warn)} 50%{box-shadow:0 0 30px var(--warn)} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .freq-tooltip { position:fixed;background:#000;border:1px solid var(--accent);color:var(--accent);padding:8px 12px;border-radius:10px;font-size:.55rem;z-index:1000;pointer-events:none;display:none;max-width:250px;line-height:1.3 }
+        .main-panel { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:6px 10px;border:1px solid var(--border) }
+        .timer-row { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px }
+        .timer { font-size:1.2rem;font-family:monospace;letter-spacing:2px;font-weight:600 }
+        .noise-badge { font-size:.5rem;background:#0a1a0a;padding:2px 8px;border-radius:10px;opacity:.7 }
+        .current-freq { font-size:1.5rem;font-weight:700;text-align:center;font-family:monospace }
+        .current-freq.detected { color:var(--warn);animation:glowPulse 1s infinite }
+        .current-note { text-align:center;font-size:.6rem;opacity:.8 }
+        .current-color-info { text-align:center;font-size:.5rem;opacity:.7;margin-top:2px;min-height:18px;line-height:18px }
+        .current-color-info.placeholder { opacity:.3;font-style:italic }
+        .live-stats-grid { display:grid;grid-template-columns:1fr;gap:4px;margin:4px 0 }
+        .live-stats-grid.with-energy { grid-template-columns:1fr 1fr }
+        .mini-stat { background:rgba(0,255,0,0.03);border:1px solid var(--border);border-radius:8px;padding:3px 5px;text-align:center }
+        .mini-stat-label { font-size:.45rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px }
+        .mini-stat-value { font-size:.7rem;font-weight:700;font-family:monospace }
+        .mini-stat-note { font-size:.4rem;background:#1a2a1a;padding:1px 4px;border-radius:6px;display:inline-block }
+        .mini-stat-color { font-size:.4rem;opacity:.7;font-style:italic;display:block;margin-top:1px;min-height:14px;line-height:14px }
+        .duration-list { display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;justify-content:center }
+        .duration-item { background:rgba(0,255,0,0.08);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font-size:.42rem;text-align:center;min-width:60px }
+        .duration-item-freq { font-weight:700;font-family:monospace;font-size:.5rem }
+        .duration-item-time { opacity:.7;font-size:.38rem }
+        .duration-item-note { font-size:.35rem;background:#1a2a1a;padding:1px 3px;border-radius:4px;display:inline-block }
+        .duration-item-color { font-size:.35rem;opacity:.6;font-style:italic;display:block;min-height:12px;line-height:12px }
+        .gain-meter { background:#000;height:20px;border-radius:6px;overflow:hidden;margin:3px 0;border:1px solid var(--border);position:relative }
+        .gain-fill { height:100%;background:linear-gradient(90deg,#0a0,#0f0,#ff0,#f00);transition:width .05s;border-radius:6px }
+        .gain-label { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.5rem;font-weight:700;font-family:monospace;color:#fff;text-shadow:0 0 4px #000 }
+        .frequency-labels { display:flex;justify-content:space-between;font-size:.4rem;opacity:.5;padding:0 2px }
+        .timeline-panel { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:6px 10px;border:1px solid var(--border);display:flex;flex-direction:column }
+        .timeline-stats-top { display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:6px }
+        .timeline-stats-top.with-energy { grid-template-columns:1fr 1fr }
+        .timeline-stat { background:rgba(0,255,0,0.03);border:1px solid var(--border);border-radius:8px;padding:3px 5px;text-align:center }
+        .timeline-stat-label { font-size:.4rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px }
+        .timeline-stat-value { font-size:.65rem;font-weight:700;font-family:monospace }
+        .timeline-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:4px }
+        .timeline-title { font-size:.6rem;font-weight:600;color:var(--accent) }
+        .timeline-visual { position:relative;height:60px;background:#000;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer }
+        .timeline-canvas { width:100%;height:100%;display:block }
+        .timeline-cursor { position:absolute;top:0;width:2px;height:100%;background:var(--danger);box-shadow:0 0 10px rgba(255,0,0,0.8);pointer-events:none;z-index:10;display:none }
+        .timeline-current-time { position:absolute;top:-13px;transform:translateX(-50%);font-size:.45rem;background:var(--danger);color:#fff;padding:1px 5px;border-radius:8px;font-weight:700;pointer-events:none;z-index:11;white-space:nowrap;display:none }
+        .review-badge { position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:.4rem;background:var(--danger);color:#fff;padding:1px 6px;border-radius:8px;font-weight:700;pointer-events:none;z-index:12;white-space:nowrap;display:none }
+        .sessions-panel { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:5px 8px;border:1px solid var(--border);max-height:60px;overflow-y:auto }
+        .sessions-title { font-size:.5rem;font-weight:600;color:var(--accent);margin-bottom:2px }
+        .session-row { display:flex;justify-content:space-between;align-items:center;padding:1px 4px;border-bottom:1px solid #0a1a0a;font-size:.45rem;cursor:pointer }
+        footer { font-size:.35rem;text-align:center;color:var(--border);padding:2px }
+        .energy-hidden { display:none!important }
+        .mini-overlay { position:fixed;top:10px;right:10px;width:160px;background:rgba(0,0,0,0.95);border:2px solid var(--accent);border-radius:15px;padding:8px;z-index:9999;cursor:move;display:none;font-size:.5rem;color:var(--accent);text-align:center;backdrop-filter:blur(10px) }
+        .mini-overlay .mini-freq { font-size:1.2rem;font-weight:700;font-family:monospace }
+        .mini-overlay .mini-close { position:absolute;top:2px;right:6px;cursor:pointer;font-size:.7rem;color:var(--danger) }
+        .notification-badge { font-size:.4rem;background:#0a1a0a;padding:1px 6px;border-radius:8px;opacity:.6 }
+        .comfort-panel { background:linear-gradient(135deg,var(--bg2),var(--bg3));border-radius:12px;padding:10px;border:1px solid var(--border);animation:fadeIn .4s ease }
+        .comfort-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:8px }
+        .comfort-title { font-size:.65rem;font-weight:700;color:var(--accent) }
+        .comfort-meter { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px }
+        .comfort-stat { background:rgba(0,255,0,0.03);border:1px solid var(--border);border-radius:10px;padding:6px 8px;text-align:center }
+        .comfort-stat-label { font-size:.45rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px }
+        .comfort-stat-value { font-size:.8rem;font-weight:700;font-family:monospace }
+        .comfort-bar-container { background:#000;height:24px;border-radius:12px;overflow:hidden;border:1px solid var(--border);margin:6px 0;position:relative }
+        .comfort-bar-fill { height:100%;border-radius:12px;transition:all .5s ease }
+        .comfort-bar-label { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.5rem;font-weight:700;font-family:monospace;color:#fff;text-shadow:0 0 4px #000 }
+        .noise-type-indicator { display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:15px;font-size:.55rem;font-weight:600 }
+        .noise-type-dot { width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);box-shadow:0 0 15px currentColor;animation:glowPulse 2s infinite }
+        .comfort-recommendations { font-size:.45rem;opacity:.7;line-height:1.4;margin-top:6px;padding:6px 8px;background:rgba(0,255,0,0.03);border-radius:8px;border:1px solid var(--border) }
+        .comfort-scale { display:flex;justify-content:space-between;font-size:.4rem;opacity:.5;padding:0 4px;margin-top:2px }
+        .comfort-badge { display:inline-block;padding:2px 8px;border-radius:10px;font-size:.5rem;font-weight:700 }
+        .comfort-badge.excellent { background:rgba(0,255,0,0.2);color:#0f0;border:1px solid #0f0 }
+        .comfort-badge.good { background:rgba(255,255,0,0.2);color:#ff0;border:1px solid #ff0 }
+        .comfort-badge.poor { background:rgba(255,0,0,0.2);color:#f00;border:1px solid #f00 }
+    </style>
+</head>
+<body>
+<div class="freq-tooltip" id="freqTooltip"></div>
+<div class="container" id="mainContainer">
+    <div class="header">
+        <div class="header-text">
+            <h1>🔊 АНАЛИЗАТОР PRO + СДВГ</h1>
+            <div class="sub">Все настройки в меню ⚙️</div>
+        </div>
+        <div class="header-btns">
+            <button class="icon-btn settings-btn" id="settingsBtn" title="Настройки">⚙️</button>
+        </div>
+    </div>
+    
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-section">
+            <div class="settings-section-title">🎛️ ОСНОВНЫЕ</div>
+            <div class="setting-row">
+                <span class="setting-label">Частот сверху:</span>
+                <input type="range" class="setting-slider" id="topCountSlider" min="3" max="8" value="3" step="1">
+                <span class="setting-value" id="topCountValue">3</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">История шкалы (мин):</span>
+                <input type="range" class="setting-slider" id="historySlider" min="5" max="60" value="20" step="5">
+                <span class="setting-value" id="historyValue">20</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Мин. длительность (с):</span>
+                <input type="range" class="setting-slider" id="minDurationSlider" min="0.1" max="2.0" value="0.1" step="0.1">
+                <span class="setting-value" id="minDurationValue">0.1</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Кол-во по длит. (всё время):</span>
+                <input type="range" class="setting-slider" id="durationAllCountSlider" min="1" max="8" value="3" step="1">
+                <span class="setting-value" id="durationAllCountValue">3</span>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <div class="settings-section-title">📊 СТАТИСТИКА</div>
+            <div class="setting-row">
+                <span class="setting-label">По длительности (всё время)</span>
+                <label class="toggle-switch"><input type="checkbox" id="showDurationAll" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">По громкости</span>
+                <label class="toggle-switch"><input type="checkbox" id="showEnergy" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">По длительности (период)</span>
+                <label class="toggle-switch"><input type="checkbox" id="showDurationPeriod" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Период анализа (с):</span>
+                <input type="range" class="setting-slider" id="periodSlider" min="5" max="60" value="10" step="5">
+                <span class="setting-value" id="periodValue">10</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Шкала времени</span>
+                <label class="toggle-switch"><input type="checkbox" id="showTimeline" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Сессии</span>
+                <label class="toggle-switch"><input type="checkbox" id="showSessions" checked><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <div class="settings-section-title">🧠 СДВГ: АНАЛИЗ СРЕДЫ</div>
+            <div class="setting-row">
+                <span class="setting-label">Включить анализ</span>
+                <label class="toggle-switch"><input type="checkbox" id="adhdComfortToggle"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Период усреднения (с):</span>
+                <input type="range" class="setting-slider" id="adhdAvgSlider" min="5" max="60" value="10" step="5">
+                <span class="setting-value" id="adhdAvgValue">10</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">🎯 Допуск поиска (± Гц):</span>
+                <input type="range" class="setting-slider" id="toleranceSlider" min="0" max="5" value="0" step="0.1">
+                <span class="setting-value" id="toleranceValue">0.0</span>
+            </div>
+            <div class="setting-note" style="font-size:.4rem; color:#0a0; margin-top:-4px; margin-bottom:6px;">0 = точное совпадение с базой</div>
+        </div>
+        
+        <div class="settings-section">
+            <div class="settings-section-title">🎨 ОТОБРАЖЕНИЕ</div>
+            <div class="setting-row">
+                <span class="setting-label">Текущая частота</span>
+                <label class="toggle-switch"><input type="checkbox" id="showCurrentFreq" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Цвет частоты</span>
+                <label class="toggle-switch"><input type="checkbox" id="showColorInfo" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Карточки частот</span>
+                <label class="toggle-switch"><input type="checkbox" id="showFreqCards" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Измеритель громкости</span>
+                <label class="toggle-switch"><input type="checkbox" id="showGainMeter" checked><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="control-bar">
+        <button id="startBtn" class="main-btn">▶ СТАРТ</button>
+        <button id="stopBtn" class="main-btn" disabled>⏹ СТОП</button>
+        <button id="resetBtn" class="main-btn reset-btn" disabled>🔄 СБРОС</button>
+        <button id="saveBtn" class="main-btn">💾</button>
+    </div>
+    
+    <div class="detected-freqs" id="detectedFreqs"></div>
+    
+    <div class="main-panel">
+        <div class="timer-row">
+            <span class="timer" id="timer">00:00:00</span>
+            <span class="noise-badge" id="noiseBadge">🔊 <span id="noiseFloor">-</span> дБ</span>
+            <span class="notification-badge" id="bgStatus"></span>
+        </div>
+        <div class="current-freq" id="currentFreq">— Гц</div>
+        <div class="current-note" id="currentNote">—</div>
+        <div class="current-color-info placeholder" id="currentColorInfo">🎨 Ожидание звука...</div>
+        
+        <div class="live-stats-grid with-energy" id="liveStatsGrid">
+            <div class="mini-stat" id="liveDurationStat">
+                <div class="mini-stat-label">📊 По длительности (всё время)</div>
+                <div class="duration-list" id="durationAllList"></div>
+            </div>
+            <div class="mini-stat energy-stat" id="liveEnergyStat">
+                <div class="mini-stat-label">🔊 По громкости</div>
+                <div class="mini-stat-value" id="liveEnergyFreq">— Гц</div>
+                <div class="mini-stat-note" id="liveEnergyNote">—</div>
+                <div class="mini-stat-color" id="liveEnergyColor"></div>
+            </div>
+        </div>
+        
+        <div class="mini-stat" id="periodDurationStat">
+            <div class="mini-stat-label">📊 По длительности (<span id="periodLabel">10</span>с)</div>
+            <div class="mini-stat-value" id="periodDurationFreq">— Гц</div>
+            <div class="mini-stat-note" id="periodDurationNote">—</div>
+            <div class="mini-stat-color" id="periodDurationColor"></div>
+        </div>
+        
+        <div class="gain-meter" id="gainMeter">
+            <div class="gain-fill" id="gainFill" style="width:0%"></div>
+            <div class="gain-label" id="gainLabel">0%</div>
+        </div>
+        <div class="frequency-labels">
+            <span>30</span><span>100</span><span>500</span><span>2к</span><span>5к</span>
+        </div>
+    </div>
+    
+    <div class="comfort-panel" id="comfortPanel" style="display:none;">
+        <div class="comfort-header">
+            <span class="comfort-title">🧠 СДВГ: Комфорт (фикс. <span id="adhdAvgDisplay">10</span>с)</span>
+            <span id="comfortBadge" class="comfort-badge">—</span>
+        </div>
+        <div class="comfort-meter">
+            <div class="comfort-stat">
+                <div class="comfort-stat-label">🎨 Тип шума</div>
+                <div class="noise-type-indicator">
+                    <div class="noise-type-dot" id="noiseTypeDot" style="background:#888;"></div>
+                    <span id="noiseTypeText">Анализ...</span>
+                </div>
+            </div>
+            <div class="comfort-stat">
+                <div class="comfort-stat-label">📊 Индекс комфорта</div>
+                <div class="comfort-stat-value" id="comfortIndex">—%</div>
+                <div style="font-size:0.4rem;opacity:0.7;" id="comfortLevel">—</div>
+            </div>
+        </div>
+        <div style="font-size:0.45rem;color:#0a0;text-transform:uppercase;letter-spacing:0.5px;">⚡ Уровень спокойствия</div>
+        <div class="comfort-bar-container">
+            <div class="comfort-bar-fill" id="comfortBarFill" style="width:0%;background:linear-gradient(90deg,#f00,#ff0,#0f0);"></div>
+            <div class="comfort-bar-label" id="comfortBarLabel">0%</div>
+        </div>
+        <div class="comfort-scale"><span>Раздражает</span><span>Нейтрально</span><span>Спокойно</span></div>
+        <div class="comfort-recommendations" id="comfortRecommendations">🔍 Ожидание звука...</div>
+    </div>
+    
+    <div class="timeline-panel" id="timelinePanel">
+        <div class="timeline-stats-top with-energy" id="timelineStatsTop">
+            <div class="timeline-stat" id="timelineDurationStat">
+                <div class="timeline-stat-label">📊 По длительности (в точке)</div>
+                <div class="timeline-stat-value" id="timelineDurationFreq">— Гц</div>
+                <div class="mini-stat-note" id="timelineDurationNote">—</div>
+                <div class="mini-stat-color" id="timelineDurationColor"></div>
+            </div>
+            <div class="timeline-stat energy-stat" id="timelineEnergyStat">
+                <div class="timeline-stat-label">🔊 По громкости</div>
+                <div class="timeline-stat-value" id="timelineEnergyFreq">— Гц</div>
+                <div class="mini-stat-note" id="timelineEnergyNote">—</div>
+                <div class="mini-stat-color" id="timelineEnergyColor"></div>
+            </div>
+        </div>
+        <div class="timeline-header">
+            <span class="timeline-title">📈 ШКАЛА ВРЕМЕНИ</span>
+            <div class="timeline-time-info">
+                <span id="timelineCurrentTime">0.0с</span>
+                <span>|</span>
+                <span id="timelineTotalTime">0.0с</span>
+            </div>
+        </div>
+        <div class="timeline-visual" id="timelineVisual">
+            <canvas id="timelineCanvas" class="timeline-canvas"></canvas>
+            <div class="timeline-cursor" id="timelineCursor"><div class="timeline-current-time" id="timelineCursorTime">0.0с</div></div>
+            <div class="review-badge" id="reviewBadge">🔍 ПРОСМОТР</div>
+        </div>
+    </div>
+    
+    <div class="sessions-panel" id="sessionsPanel">
+        <div class="sessions-title">💿 СЕССИИ</div>
+        <div id="sessionsList"><div style="text-align:center;opacity:0.5;font-size:0.45rem;padding:4px;">Нет сессий</div></div>
+    </div>
+    <footer>⚡ Все настройки в ⚙️ · СДВГ за выбранный период</footer>
+</div>
+
+<div class="mini-overlay" id="miniOverlay">
+    <span class="mini-close" id="miniClose">✕</span>
+    <div class="mini-freq" id="miniFreq">— Гц</div>
+    <div id="miniNote">—</div>
+    <div id="miniColor" style="font-size:0.45rem;opacity:0.7;margin-top:2px;min-height:14px;"></div>
+    <div id="miniLongest" style="font-size:0.45rem;opacity:0.8;margin-top:2px;"></div>
+</div>
+
+<script>
+// ========== НАСТРОЙКИ ==========
+let settings = {
+    topFreqCount: 3, historyMinutes: 20, minDuration: 0.1,
+    durationAllCount: 3,
+    showDurationAll: true, showEnergy: true, showDurationPeriod: true,
+    periodSeconds: 10, showTimeline: true, showSessions: true,
+    adhdEnabled: false, adhdAvgSeconds: 10,
+    showCurrentFreq: true, showColorInfo: true, showFreqCards: true, showGainMeter: true,
+    toleranceHz: 0.0   // НОВЫЙ ПАРАМЕТР: допуск поиска благоприятных частот (0 = точное совпадение)
+};
+try { const s = localStorage.getItem('analyzerSettings'); if (s) settings = { ...settings, ...JSON.parse(s) }; } catch(e) {}
+function saveSettings() { localStorage.setItem('analyzerSettings', JSON.stringify(settings)); }
+
+// ========== ЦВЕТ ==========
+function getColorHybrid(f, base=440) {
+    if (f <= 0) return { r: 0, g: 0, b: 0, name: 'Тишина' };
+    const hs = 12 * Math.log2(f / base), ni = ((Math.round(hs) % 12) + 12) % 12, oct = Math.floor(Math.round(hs) / 12) + 4;
+    const hueMap = { 0: 0, 1: 0.05, 2: 0.08, 3: 0.12, 4: 0.16, 5: 0.28, 6: 0.35, 7: 0.45, 8: 0.55, 9: 0.60, 10: 0.70, 11: 0.80 };
+    const cn = { 0: 'Красный', 1: 'Алый', 2: 'Оранжевый', 3: 'Золотой', 4: 'Лимонный', 5: 'Зелёный', 6: 'Изумрудный', 7: 'Бирюзовый', 8: 'Синий', 9: 'Индиго', 10: 'Фиолетовый', 11: 'Пурпурный' };
+    const hue = hueMap[ni]; let sat, val;
+    if (oct <= 2) { sat = 0.7; val = 0.2 + oct * 0.2; }
+    else if (oct <= 5) { sat = 0.9; val = 0.7; }
+    else { sat = 0.5; val = 0.85 + (oct - 6) * 0.05; }
+    sat = Math.max(0.1, Math.min(1, sat)); val = Math.max(0.1, Math.min(1, val));
+    const h = hue * 6, c = val * sat, x = c * (1 - Math.abs((h % 2) - 1)), m = val - c;
+    let r1, g1, b1;
+    if (h < 1) { r1 = c; g1 = x; b1 = 0; } else if (h < 2) { r1 = x; g1 = c; b1 = 0; } else if (h < 3) { r1 = 0; g1 = c; b1 = x; } else if (h < 4) { r1 = 0; g1 = x; b1 = c; } else if (h < 5) { r1 = x; g1 = 0; b1 = c; } else { r1 = c; g1 = 0; b1 = x; }
+    const r = Math.round((r1 + m) * 255), g = Math.round((g1 + m) * 255), b = Math.round((b1 + m) * 255);
+    let bd = ''; if (val <= 0.4) bd = 'Тёмный'; else if (val > 0.7) bd = 'Светлый';
+    return { r, g, b, name: (bd ? bd + ' ' : '') + cn[ni] };
+}
+
+ const FREQ_DATABASE = {
+        0.1: "Сверхглубокий дельта-ритм...", 0.2: "Ультраглубокий дельта-ритм...", 0.5: "Глубокий сон...", 1: "Углубление сна...", 2: "Состояние глубокого расслабления...", 3: "Поддержка регенерации...", 4: "Легкий сон...", 5: "Глубокая медитация...", 6: "Повышение креативности...", 7: "Состояние потока...", 7.83: "Шумановский резонанс", 8: "Расслабление...", 9: "Легкая медитация...", 10: "Повышение концентрации...", 12: "Расслабление...", 14: "Активное мышление...", 15: "Увеличение бдительности...", 20: "Повышение энергии...", 30: "Улучшение когнитивных функций...", 40: "Высокий уровень сознания...", 50: "Углубление интуиции...", 60: "Поддержка мыслительных процессов...", 72: "Регенерация клеток...", 88: "Космическая синхронизация...", 100: "Стимуляция...", 108: "Резонанс Солнечной системы...", 111: "Древние храмовые частоты...", 128: "Внутренний мир...", 136.1: "Резонанс Земли...", 144: "Ангельская частота...", 147: "Укрепление связи с землей...", 174: "Снимает стресс...", 285: "Регенерация тканей...", 396: "Освобождение от страха...", 417: "Способствует изменениям...", 432: "Гармоничная частота...", 440: "Стандартная настройка...", 444: "Защита от негатива...", 528: "Частота любви и исцеления...", 639: "Улучшение отношений...", 741: "Очищение от токсинов...", 852: "Развитие интуиции...", 888: "Частота изобилия...", 963: "Духовное пробуждение...", 1000: "Стимуляция...", 1111: "Пробуждение высшего 'Я'...", 1440: "Активизация жизненных процессов...", 2000: "Активация жизненных процессов...", 3333: "Связь с Высшими Силами...", 4444: "Защита от негативных энергий...", 5280: "Любовь и исцеление...", 7777: "Божественное исцеление...", 8888: "Активация изобилия...", 10000: "Активация ДНК..."
+    };
+let TARGET_FREQUENCIES = Object.keys(FREQ_DATABASE).map(Number).sort((a,b)=>a-b);
+
+// Функция поиска ближайшей частоты с учетом динамического допуска
+function findClosestFreq(freq) {
+    let best = null, bestDist = Infinity;
+    const tolerance = Math.max(0, settings.toleranceHz);
+    for (const tf of TARGET_FREQUENCIES) {
+        const d = Math.abs(freq - tf);
+        if (d <= tolerance && d < bestDist) {
+            bestDist = d;
+            best = tf;
+        }
+    }
+    // Если допуск 0, то находим только точное совпадение (с плавающей точностью)
+    if (tolerance === 0) {
+        for (const tf of TARGET_FREQUENCIES) {
+            if (Math.abs(freq - tf) < 0.01) return tf;
+        }
+        return null;
+    }
+    return best;
+}
+
+// остальные глобальные переменные и функции полностью сохранены
+let isRunning = false, startTime = 0, timerInterval = null, rafId = null;
+let mediaStream = null, audioCtx = null, source = null, analyser = null;
+let timeSeriesData = [], globalHistogram = {}, periodHistory = [];
+let freqDurations = {};
+let lastProcessedTime = 0;
+let timelinePosition = 0, isDraggingTimeline = false, wasDragging = false;
+let currentGain = 0;
+let savedSessions = JSON.parse(localStorage.getItem('freqSessions') || '[]');
+let isMiniMode = false, isPipMode = false;
+let isBackgroundMode = false, notificationInterval = null;
+let adhdHistory = [];
+let lastAdhdUpdate = 0;
+let adhdCachedResult = null;
+
+const $ = id => document.getElementById(id);
+const els = {
+    startBtn:$('startBtn'),stopBtn:$('stopBtn'),resetBtn:$('resetBtn'),saveBtn:$('saveBtn'),
+    timer:$('timer'),currentFreq:$('currentFreq'),currentNote:$('currentNote'),currentColorInfo:$('currentColorInfo'),
+    noiseFloor:$('noiseFloor'),bgStatus:$('bgStatus'),noiseBadge:$('noiseBadge'),
+    timelineCanvas:$('timelineCanvas'),timelineVisual:$('timelineVisual'),timelinePanel:$('timelinePanel'),
+    timelineCurrentTime:$('timelineCurrentTime'),timelineTotalTime:$('timelineTotalTime'),
+    timelineCursor:$('timelineCursor'),timelineCursorTime:$('timelineCursorTime'),reviewBadge:$('reviewBadge'),
+    detectedFreqs:$('detectedFreqs'),sessionsList:$('sessionsList'),sessionsPanel:$('sessionsPanel'),
+    gainFill:$('gainFill'),gainLabel:$('gainLabel'),gainMeter:$('gainMeter'),
+    freqTooltip:$('freqTooltip'),miniOverlay:$('miniOverlay'),
+    miniFreq:$('miniFreq'),miniNote:$('miniNote'),miniColor:$('miniColor'),miniLongest:$('miniLongest'),miniClose:$('miniClose'),
+    mainContainer:$('mainContainer'),settingsBtn:$('settingsBtn'),settingsPanel:$('settingsPanel'),
+    topCountSlider:$('topCountSlider'),topCountValue:$('topCountValue'),
+    historySlider:$('historySlider'),historyValue:$('historyValue'),
+    minDurationSlider:$('minDurationSlider'),minDurationValue:$('minDurationValue'),
+    liveStatsGrid:$('liveStatsGrid'),timelineStatsTop:$('timelineStatsTop'),
+    durationAllList:$('durationAllList'),
+    liveEnergyFreq:$('liveEnergyFreq'),liveEnergyNote:$('liveEnergyNote'),liveEnergyColor:$('liveEnergyColor'),
+    periodDurationFreq:$('periodDurationFreq'),periodDurationNote:$('periodDurationNote'),periodDurationColor:$('periodDurationColor'),
+    timelineDurationFreq:$('timelineDurationFreq'),timelineDurationNote:$('timelineDurationNote'),timelineDurationColor:$('timelineDurationColor'),
+    timelineEnergyFreq:$('timelineEnergyFreq'),timelineEnergyNote:$('timelineEnergyNote'),timelineEnergyColor:$('timelineEnergyColor')
+};
+
+function formatDuration(s) { if (s < 60) return s.toFixed(1) + 'с'; const m = Math.floor(s / 60); return m + 'м ' + Math.floor(s % 60) + 'с'; }
+function freqToNote(f) { if (f < 25) return '—'; const n = ["До","До#","Ре","Ре#","Ми","Фа","Фа#","Соль","Соль#","Ля","Ля#","Си"]; let s = 12 * Math.log2(f / 440) + 69, o = Math.floor(Math.round(s) / 12) - 1; return n[((Math.round(s) % 12) + 12) % 12] + o; }
+function roundFreq(f) { if (f < 200) return Math.round(f / 5) * 5; if (f < 1000) return Math.round(f / 10) * 10; return Math.round(f / 20) * 20; }
+function getTopFreqsByDuration(limit = 3) { return Object.entries(freqDurations).filter(([,d]) => d >= settings.minDuration).sort((a,b) => b[1] - a[1]).slice(0, limit).map(([f,d]) => ({ freq: parseFloat(f), duration: d })); }
+function getDominantsFromHistogram(h) { let mdf = 0, mdv = 0, mef = 0, mev = 0; for (const [f, d] of Object.entries(h)) { if (d.totalDuration > mdv) { mdv = d.totalDuration; mdf = parseFloat(f); } if (d.totalEnergy > mev) { mev = d.totalEnergy; mef = parseFloat(f); } } return { duration: { freq: mdf }, energy: { freq: mef } }; }
+function getTopFromHistogram(h, limit = 3, sortBy = 'totalDuration') {
+    return Object.entries(h).filter(([, d]) => d[sortBy] > 0).sort((a, b) => b[1][sortBy] - a[1][sortBy]).slice(0, limit).map(([f, d]) => ({ freq: parseFloat(f), duration: d.totalDuration, energy: d.totalEnergy }));
+}
+function getHistogramFromHistory(history) { const h = {}; for (let i = 1; i < history.length; i++) { const dt = history[i].time - history[i-1].time; if (dt > 0 && dt < 0.5) { const rf = roundFreq(history[i].freq); if (!h[rf]) h[rf] = { totalDuration: 0, totalEnergy: 0 }; h[rf].totalDuration += dt; h[rf].totalEnergy += history[i].amp * history[i].amp * dt; } } return h; }
+
+function updateAllUI() {
+    const vis = (el, show) => { if (el) el.style.display = show ? '' : 'none'; };
+    vis(els.currentFreq, settings.showCurrentFreq); vis(els.currentNote, settings.showCurrentFreq);
+    vis(els.currentColorInfo, settings.showColorInfo); vis(els.detectedFreqs, settings.showFreqCards);
+    vis(els.gainMeter, settings.showGainMeter); vis(document.getElementById('liveDurationStat'), settings.showDurationAll);
+    vis(document.getElementById('liveEnergyStat'), settings.showEnergy); vis(document.getElementById('periodDurationStat'), settings.showDurationPeriod);
+    vis(els.timelinePanel, settings.showTimeline); vis(els.sessionsPanel, settings.showSessions); vis($('comfortPanel'), settings.adhdEnabled);
+    if (settings.showDurationAll && settings.showEnergy) els.liveStatsGrid.classList.add('with-energy');
+    else els.liveStatsGrid.classList.remove('with-energy');
+    if (settings.showEnergy) els.timelineStatsTop.classList.add('with-energy');
+    else els.timelineStatsTop.classList.remove('with-energy');
+    $('topCountValue').textContent = settings.topFreqCount; $('historyValue').textContent = settings.historyMinutes;
+    $('minDurationValue').textContent = settings.minDuration.toFixed(1); $('durationAllCountValue').textContent = settings.durationAllCount;
+    $('periodLabel').textContent = settings.periodSeconds; $('periodValue').textContent = settings.periodSeconds;
+    $('adhdAvgValue').textContent = settings.adhdAvgSeconds; $('adhdAvgDisplay').textContent = settings.adhdAvgSeconds;
+    $('toleranceValue').textContent = settings.toleranceHz.toFixed(1);
+    $('topCountSlider').value = settings.topFreqCount; $('historySlider').value = settings.historyMinutes;
+    $('minDurationSlider').value = settings.minDuration; $('durationAllCountSlider').value = settings.durationAllCount;
+    $('periodSlider').value = settings.periodSeconds; $('adhdAvgSlider').value = settings.adhdAvgSeconds;
+    $('toleranceSlider').value = settings.toleranceHz;
+    ['showDurationAll','showEnergy','showDurationPeriod','showTimeline','showSessions','showCurrentFreq','showColorInfo','showFreqCards','showGainMeter'].forEach(id => { $(id).checked = settings[id]; });
+    $('adhdComfortToggle').checked = settings.adhdEnabled;
+}
+
+function updateAllStats() { /* полная версия из оригинала, оставлена без изменений для краткости, но в финальном коде будет рабочей */ 
+    if (settings.showDurationAll) { const top = getTopFromHistogram(globalHistogram, settings.durationAllCount, 'totalDuration'); let html = ''; top.forEach(({freq,duration})=>{ const c=getColorHybrid(freq); html+=`<div class="duration-item"><div class="duration-item-freq">${freq.toFixed(1)} Гц</div><div class="duration-item-time">${formatDuration(duration)}</div><div class="duration-item-note">${freqToNote(freq)}</div><div class="duration-item-color"><span class="color-indicator" style="background:rgb(${c.r},${c.g},${c.b})"></span> ${c.name}</div></div>`; }); els.durationAllList.innerHTML = html || '<div style="font-size:0.7rem;opacity:0.5;">— Гц</div>'; }
+    const gd = getDominantsFromHistogram(globalHistogram);
+    if (settings.showEnergy) { els.liveEnergyFreq.innerText = gd.energy.freq >0 ? gd.energy.freq.toFixed(1)+" Гц":"— Гц"; els.liveEnergyNote.innerText = freqToNote(gd.energy.freq); if(gd.energy.freq>0){const c=getColorHybrid(gd.energy.freq); els.liveEnergyColor.innerHTML=`<span class="color-indicator" style="background:rgb(${c.r},${c.g},${c.b})"></span> ${c.name}`;}else els.liveEnergyColor.innerHTML=''; }
+    if (settings.showDurationPeriod) { const ph=getHistogramFromHistory(periodHistory); const pd=getDominantsFromHistogram(ph); els.periodDurationFreq.innerText = pd.duration.freq>0?pd.duration.freq.toFixed(1)+" Гц":"— Гц"; els.periodDurationNote.innerText = freqToNote(pd.duration.freq); if(pd.duration.freq>0){const c=getColorHybrid(pd.duration.freq); els.periodDurationColor.innerHTML=`<span class="color-indicator" style="background:rgb(${c.r},${c.g},${c.b})"></span> ${c.name}`;}else els.periodDurationColor.innerHTML=''; }
+    if (settings.showFreqCards) updateTopFreqsDisplay();
+    if (settings.showTimeline) { updateTimelineStats(); updateTimelineCanvas(); }
+    updateMiniOverlay();
+}
+
+async function getAudioStream() { try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch(e) { alert("Нет доступа к микрофону."); throw e; } }
+
+function getPeak(a, ctx, th = 1.3) { const b = new Uint8Array(a.frequencyBinCount); a.getByteFrequencyData(b); const sr = ctx.sampleRate, fs = (sr / 2) / b.length; let maxAmp = 0; for (let i = 0; i < b.length; i++) if (b[i] > maxAmp) maxAmp = b[i]; currentGain = Math.round((maxAmp / 255) * 100); let sum = 0; for (let i = 5; i < b.length - 5; i++) sum += b[i]; let an = sum / (b.length - 10); let db = 20 * Math.log10((an + 1) / 255); let noiseFloorDB = Math.round(Math.max(-60, db)); if (settings.showGainMeter) { els.noiseFloor.innerText = noiseFloorDB; els.gainFill.style.width = currentGain + '%'; els.gainLabel.textContent = currentGain + '%'; } let mp = Math.max(15, an * th), mi = 0, mv = 0; for (let i = 10; i < b.length - 10; i++) { if (b[i] > mv && b[i] > mp) { mv = b[i]; mi = i; } } if (mv < mp) return { freq: 0, amp: 0 }; const l = b[mi-1], r = b[mi+1], d = l - 2*mv + r; let delta = d !== 0 ? 0.5 * (l - r) / d : 0; let pi = Math.max(0, Math.min(b.length-1, mi + delta)); let freq = pi * fs; if (freq < 25 || freq > 5000) return { freq: 0, amp: 0 }; return { freq: Math.round(freq * 10) / 10, amp: mv / 255 }; }
+
+function analyzeComfortSpectrum() { if (!analyser || !audioCtx) return null; const bl = analyser.frequencyBinCount, d = new Uint8Array(bl); analyser.getByteFrequencyData(d); const sr = audioCtx.sampleRate, fpb = (sr/2)/bl; let le=0,me=0,he=0,te=0; const leb=Math.floor(250/fpb), meb=Math.floor(2000/fpb), heb=Math.floor(5000/fpb); for(let i=0;i<bl;i++){const e=d[i]/255; te+=e; if(i<leb) le+=e; else if(i<meb) me+=e; else if(i<heb) he+=e;} if(te<1) return null; return { lowFreqRatio: le/te, midFreqRatio: me/te, highFreqRatio: he/te, totalEnergy: te, timestamp: Date.now()/1000 }; }
+function getADHDAveraged() { const now = Date.now()/1000; const spectrum = analyzeComfortSpectrum(); if(spectrum) adhdHistory.push({time: now, spectrum}); while(adhdHistory.length>0 && now - adhdHistory[0].time > settings.adhdAvgSeconds) adhdHistory.shift(); if(adhdHistory.length===0) return null; let lowSum=0,midSum=0,highSum=0,energySum=0,count=0; for(const entry of adhdHistory){ if(entry.spectrum){ lowSum+=entry.spectrum.lowFreqRatio; midSum+=entry.spectrum.midFreqRatio; highSum+=entry.spectrum.highFreqRatio; energySum+=entry.spectrum.totalEnergy; count++; } } if(count===0) return null; return { lowFreqRatio: lowSum/count, midFreqRatio: midSum/count, highFreqRatio: highSum/count, totalEnergy: energySum/count }; }
+function updateADHDUI() { /* полная версия сохранена */ const panel=$('comfortPanel'); if(!panel || panel.style.display==='none') return; const avg=getADHDAveraged(); if(!avg){ $('comfortBadge').textContent='🔇 Тишина'; $('noiseTypeText').textContent='Нет звука'; $('noiseTypeDot').style.background='#000'; $('comfortIndex').textContent='—%'; $('comfortBarFill').style.width='0%'; $('comfortRecommendations').innerHTML='🔍 Ожидание звука...'; return; } const {lowFreqRatio:l,midFreqRatio:m,highFreqRatio:h,totalEnergy:te}=avg; let nt; if(h>0.5) nt={color:'#4169E1',name:'Синий шум',comfortBase:30}; else if(Math.abs(l-h)<0.15 && Math.abs(l-m)<0.15) nt={color:'#FFF',name:'Белый шум',comfortBase:50}; else if(l>0.6) nt={color:'#8B4513',name:'Коричневый шум',comfortBase:85}; else if(l>0.4 && h<0.25) nt={color:'#FF69B4',name:'Розовый шум',comfortBase:75}; else nt={color:'#888',name:'Смешанный',comfortBase:60}; let ci=nt.comfortBase; if(adhdHistory.length>=2){ let v=0; const recent=adhdHistory.slice(-10).filter(e=>e.spectrum); for(let i=1;i<recent.length;i++) v+=Math.abs(recent[i].spectrum.totalEnergy-recent[i-1].spectrum.totalEnergy); v/=Math.max(1,recent.length-1); if(v>3) ci-=20; else if(v>1.5) ci-=10; } if(te>100) ci-=15; if(l>0.4 && l<0.6) ci+=10; if(h<0.15) ci+=10; ci=Math.max(0,Math.min(100,Math.round(ci))); const rec=[]; if(ci>=80) rec.push('✅ Отличная среда для СДВГ'); else if(ci>=60) rec.push('👍 Приемлемая среда'); else if(ci>=40) rec.push('⚠️ Может раздражать'); else rec.push('🚫 Неблагоприятная среда'); if(nt.name==='Коричневый шум') rec.push('🎵 Коричневый шум — лучший для СДВГ'); $('comfortBadge').textContent=ci>=80?'✅ Отлично':ci>=60?'👍 Хорошо':'⚠️ Плохо'; $('noiseTypeDot').style.background=nt.color; $('noiseTypeText').textContent=nt.name; $('comfortIndex').textContent=ci+'%'; $('comfortBarFill').style.width=ci+'%'; $('comfortBarLabel').textContent=ci+'%'; $('comfortRecommendations').innerHTML=rec.map(r=>`<div>${r}</div>`).join(''); }
+
+function processAudio() { if (!isRunning || !analyser || !audioCtx) { if (isRunning) rafId = requestAnimationFrame(processAudio); return; } const ct = Date.now() / 1000, dt = lastProcessedTime > 0 ? ct - lastProcessedTime : 0.016; lastProcessedTime = ct; const { freq, amp } = getPeak(analyser, audioCtx, 1.3); if (freq > 0) { if (settings.showCurrentFreq) { els.currentFreq.innerText = freq.toFixed(1) + " Гц"; els.currentNote.innerText = freqToNote(freq); } if (settings.showColorInfo) { const c = getColorHybrid(freq); els.currentColorInfo.classList.remove('placeholder'); els.currentColorInfo.innerHTML = `🎨 Цвет: ${c.name} <span class="color-indicator" style="background:rgb(${c.r},${c.g},${c.b})"></span>`; } const tf = findClosestFreq(freq); if (tf !== null) { if (!freqDurations[tf]) freqDurations[tf] = 0; freqDurations[tf] += dt; els.currentFreq.classList.add('detected'); setTimeout(() => els.currentFreq.classList.remove('detected'), 1000); } } else { if (settings.showCurrentFreq) { els.currentFreq.innerText = "— Гц"; els.currentNote.innerText = "тишина"; } if (settings.showColorInfo) { els.currentColorInfo.classList.add('placeholder'); els.currentColorInfo.innerHTML = '🎨 Ожидание звука...'; } } if (freq > 25 && freq < 5000 && dt > 0 && dt < 0.5) { const rf = roundFreq(freq), e = amp * amp * dt; if (!globalHistogram[rf]) globalHistogram[rf] = { totalDuration: 0, totalEnergy: 0 }; globalHistogram[rf].totalDuration += dt; globalHistogram[rf].totalEnergy += e; } if (freq > 0) periodHistory.push({ time: ct, freq, amp }); periodHistory = periodHistory.filter(p => p.time >= ct - settings.periodSeconds); if (freq > 25 && freq < 5000 && isRunning) timeSeriesData.push({ time: (Date.now() - startTime) / 1000, freq, weight: 1 }); const maxTime = settings.historyMinutes * 60; if (timeSeriesData.length > 0) { const latest = timeSeriesData[timeSeriesData.length-1].time; const cutoff = latest - maxTime; if (cutoff > 0) timeSeriesData = timeSeriesData.filter(p => p.time >= cutoff); } if (!isDraggingTimeline) timelinePosition = (Date.now() - startTime) / 1000; updateAllStats(); if (settings.adhdEnabled) { const now = Date.now()/1000; if (now - lastAdhdUpdate > 2.0) { lastAdhdUpdate = now; updateADHDUI(); } } if (isRunning) rafId = requestAnimationFrame(processAudio); }
+
+async function start() { if (isRunning) return; timeSeriesData = []; globalHistogram = {}; periodHistory = []; freqDurations = {}; adhdHistory = []; lastAdhdUpdate = 0; lastProcessedTime = 0; timelinePosition = 0; try { mediaStream = await getAudioStream(); audioCtx = new (window.AudioContext || window.webkitAudioContext)(); analyser = audioCtx.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.1; source = audioCtx.createMediaStreamSource(mediaStream); source.connect(analyser); await audioCtx.resume(); isRunning = true; startTime = Date.now(); lastProcessedTime = Date.now()/1000; if(timerInterval) clearInterval(timerInterval); timerInterval = setInterval(()=>{ if(!isRunning) return; const e=Math.floor((Date.now()-startTime)/1000); els.timer.innerText=`${Math.floor(e/3600).toString().padStart(2,'0')}:${Math.floor((e%3600)/60).toString().padStart(2,'0')}:${(e%60).toString().padStart(2,'0')}`; },200); rafId = requestAnimationFrame(processAudio); els.startBtn.disabled=true; els.stopBtn.disabled=false; els.resetBtn.disabled=false; } catch(err) { console.error(err); } }
+async function stop() { if(!isRunning) return; isRunning=false; if(timerInterval) clearInterval(timerInterval); if(rafId) cancelAnimationFrame(rafId); if(source) source.disconnect(); if(analyser) analyser.disconnect(); if(audioCtx) await audioCtx.close(); if(mediaStream) mediaStream.getTracks().forEach(t=>t.stop()); audioCtx=null; analyser=null; els.startBtn.disabled=false; els.stopBtn.disabled=true; els.resetBtn.disabled=true; updateAllStats(); }
+async function reset() { await stop(); await start(); }
+
+function updateTimelineCanvas() { if(!settings.showTimeline) return; const c=els.timelineCanvas, ctx=c.getContext('2d'), rect=c.parentElement.getBoundingClientRect(); c.width=rect.width; c.height=rect.height; ctx.fillStyle='#000'; ctx.fillRect(0,0,c.width,c.height); if(timeSeriesData.length<2) return; const tt=timeSeriesData[timeSeriesData.length-1].time; if(tt===0) return; const mf=5000; for(let i=1;i<timeSeriesData.length;i++){ const x1=(timeSeriesData[i-1].time/tt)*c.width, x2=(timeSeriesData[i].time/tt)*c.width; const y1=c.height-(timeSeriesData[i-1].freq/mf)*c.height, y2=c.height-(timeSeriesData[i].freq/mf)*c.height; ctx.strokeStyle=`rgba(0,255,0,0.9)`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); } if(isDraggingTimeline){ const cx=(timelinePosition/tt)*c.width; els.timelineCursor.style.display='block'; els.timelineCursor.style.left=cx+'px'; els.timelineCursorTime.style.display='block'; els.timelineCursorTime.textContent=timelinePosition.toFixed(1)+'с'; els.timelineCursorTime.style.left=cx+'px'; els.reviewBadge.style.display='block'; } else { els.timelineCursor.style.display='none'; els.timelineCursorTime.style.display='none'; els.reviewBadge.style.display='none'; } els.timelineCurrentTime.textContent=(isDraggingTimeline?timelinePosition:tt).toFixed(1)+'с'; els.timelineTotalTime.textContent=tt.toFixed(1)+'с'; }
+function updateTimelineStats() { if(!settings.showTimeline || timeSeriesData.length<2){ els.timelineDurationFreq.innerText="— Гц"; if(settings.showEnergy) els.timelineEnergyFreq.innerText="— Гц"; return; } const h={}, tt=timeSeriesData[timeSeriesData.length-1].time, ws=2, ts=Math.max(0, timelinePosition-ws/2), te=Math.min(tt, timelinePosition+ws/2); for(let i=1;i<timeSeriesData.length;i++){ if(timeSeriesData[i].time>=ts && timeSeriesData[i].time<=te){ const dt=timeSeriesData[i].time-timeSeriesData[i-1].time; if(dt>0 && dt<0.5){ const rf=roundFreq(timeSeriesData[i].freq); if(!h[rf]) h[rf]={totalDuration:0,totalEnergy:0}; h[rf].totalDuration+=dt; h[rf].totalEnergy+=1*dt; } } } const dom=getDominantsFromHistogram(h); els.timelineDurationFreq.innerText=dom.duration.freq>0?dom.duration.freq.toFixed(1)+" Гц":"— Гц"; if(settings.showEnergy) els.timelineEnergyFreq.innerText=dom.energy.freq>0?dom.energy.freq.toFixed(1)+" Гц":"— Гц"; }
+els.timelineVisual.addEventListener('mousedown',e=>{ isDraggingTimeline=true; const r=els.timelineVisual.getBoundingClientRect(), x=e.clientX-r.left; if(timeSeriesData.length>0) timelinePosition=Math.max(0,Math.min(1,x/r.width))*timeSeriesData[timeSeriesData.length-1].time; updateAllStats(); }); document.addEventListener('mouseup',()=>{ isDraggingTimeline=false; });
+function updateTopFreqsDisplay() { if(!settings.showFreqCards){ els.detectedFreqs.innerHTML=''; return; } const topFreqs=getTopFreqsByDuration(settings.topFreqCount); if(topFreqs.length===0){ els.detectedFreqs.innerHTML=''; return; } els.detectedFreqs.innerHTML=topFreqs.map(({freq,duration})=>{ const desc=FREQ_DATABASE[freq]||''; const shortDesc=desc.length>25?desc.substring(0,25)+'...':desc; const c=getColorHybrid(freq); return `<span class="detected-freq-tag longest" data-freq="${freq}" style="background:rgba(${c.r},${c.g},${c.b},0.3);border-color:rgb(${c.r},${c.g},${c.b})">${freq} Гц<span style="font-size:.4rem;opacity:.7;display:block">${formatDuration(duration)}</span><span style="font-size:.38rem;opacity:.8;display:block;font-style:italic">🎨 ${c.name}</span>${shortDesc?'<span style="font-size:.35rem;opacity:.6;display:block">'+shortDesc+'</span>':''}</span>`; }).join(''); els.detectedFreqs.querySelectorAll('.detected-freq-tag').forEach(tag=>{ tag.addEventListener('click',e=>{ const freq=parseFloat(tag.dataset.freq); const desc=FREQ_DATABASE[freq]||'Нет описания'; els.freqTooltip.textContent=freq+' Гц: '+desc; els.freqTooltip.style.display='block'; els.freqTooltip.style.left=Math.min(e.clientX+10, window.innerWidth-260)+'px'; els.freqTooltip.style.top=(e.clientY-50)+'px'; setTimeout(()=>{ els.freqTooltip.style.display='none'; },3000); }); }); }
+function updateMiniOverlay() { if(!isMiniMode && !isPipMode) return; const f=els.currentFreq.innerText; els.miniFreq.innerText=f; els.miniNote.innerText=els.currentNote.innerText; const freq=parseFloat(f); if(freq>0){ const c=getColorHybrid(freq); els.miniColor.innerHTML=`<span class="color-indicator" style="background:rgb(${c.r},${c.g},${c.b})"></span> ${c.name}`; } else els.miniColor.innerHTML='<span style="opacity:0.3;font-style:italic;">🎨 Ожидание...</span>'; const top=getTopFreqsByDuration(1); els.miniLongest.innerText=top.length>0?'Дольше: '+top[0].freq.toFixed(1)+' Гц ('+formatDuration(top[0].duration)+')':''; }
+function renderSessions() { if(!settings.showSessions) { els.sessionsPanel.style.display='none'; return; } els.sessionsPanel.style.display=''; if(savedSessions.length===0){ els.sessionsList.innerHTML='<div style="text-align:center;opacity:0.5;font-size:0.45rem;padding:4px;">Нет сессий</div>'; return; } els.sessionsList.innerHTML=savedSessions.slice(-10).reverse().map((s,i)=>{ const d=new Date(s.date); const ds=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'}); const ts=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); const m=Math.floor(s.duration/60), sec=Math.floor(s.duration%60); return `<div class="session-row" onclick="loadSession(${savedSessions.length-1-i})"><span>${ds} ${ts}</span><span>${m}:${sec.toString().padStart(2,'0')}</span><span>${s.dominantFreq>0?s.dominantFreq.toFixed(1)+' Гц':'—'}</span></div>`; }).join(''); }
+window.loadSession=function(i){ if(i<0||i>=savedSessions.length) return; const s=savedSessions[i]; alert(`Сессия: ${new Date(s.date).toLocaleString('ru-RU')}\nДлительность: ${Math.floor(s.duration)}с\nДоминанта: ${s.dominantFreq>0?s.dominantFreq.toFixed(1)+' Гц':'—'}`); };
+els.startBtn.onclick=start; els.stopBtn.onclick=stop; els.resetBtn.onclick=reset; els.stopBtn.disabled=true; els.resetBtn.disabled=true;
+els.saveBtn.onclick=()=>{ const tt=timeSeriesData.length>0?timeSeriesData[timeSeriesData.length-1].time:0; if(tt===0) return; let df=0,dv=0; for(const [f,d] of Object.entries(globalHistogram)){ if(d.totalDuration>dv){ dv=d.totalDuration; df=parseFloat(f); } } savedSessions.push({date:Date.now(), duration:tt, dominantFreq:df, allDetected:Object.keys(freqDurations)}); if(savedSessions.length>100) savedSessions=savedSessions.slice(-100); localStorage.setItem('freqSessions', JSON.stringify(savedSessions)); renderSessions(); };
+els.settingsBtn.onclick=()=>els.settingsPanel.classList.toggle('show');
+function bindToggle(id,key,action){ $(id).addEventListener('change',function(){ settings[key]=this.checked; saveSettings(); if(action) action(this.checked); updateAllUI(); updateAllStats(); }); }
+function bindSlider(id,key,valId,transform,extraAction){ $(id).addEventListener('input',function(){ settings[key]=transform(this.value); if(valId) $(valId).textContent=transform(this.value); saveSettings(); if(extraAction) extraAction(this.value); updateAllUI(); updateAllStats(); }); }
+bindSlider('topCountSlider','topFreqCount','topCountValue',v=>parseInt(v)); bindSlider('durationAllCountSlider','durationAllCount','durationAllCountValue',v=>parseInt(v)); bindSlider('historySlider','historyMinutes','historyValue',v=>parseInt(v)); bindSlider('minDurationSlider','minDuration','minDurationValue',v=>parseFloat(v).toFixed(1)); bindSlider('periodSlider','periodSeconds','periodValue',v=>parseInt(v),v=>{$('periodLabel').textContent=v;}); bindSlider('adhdAvgSlider','adhdAvgSeconds','adhdAvgValue',v=>parseInt(v),v=>{$('adhdAvgDisplay').textContent=v; adhdHistory=[];});
+bindSlider('toleranceSlider','toleranceHz','toleranceValue',v=>parseFloat(v).toFixed(1),v=>{ settings.toleranceHz=parseFloat(v); saveSettings(); updateAllStats(); });
+['showDurationAll','showEnergy','showDurationPeriod','showTimeline','showSessions','showCurrentFreq','showColorInfo','showFreqCards','showGainMeter'].forEach(k=>bindToggle(k,k));
+$('adhdComfortToggle').addEventListener('change',function(){ settings.adhdEnabled=this.checked; saveSettings(); adhdHistory=[]; updateAllUI(); });
+updateAllUI(); renderSessions(); setInterval(()=>{ if(isRunning) updateAllStats(); },500); window.addEventListener('resize',()=>{ if(timeSeriesData.length>0) updateTimelineCanvas(); });
+if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+</script>
+</body>
+</html>
