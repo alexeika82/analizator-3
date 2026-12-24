@@ -659,16 +659,16 @@
                     <label for="chakraDelaySlider">Задержка включения (мс):</label>
                     <button type="button" class="help-btn" data-help="chakraDelay" aria-label="Справка: Задержка включения чакр">?</button>
                 </span>
-                <input type="range" id="chakraDelaySlider" min="0" max="1500" value="300" step="50">
-                <span class="smooth-val" id="chakraDelayValue">300</span>
+                <input type="range" id="chakraDelaySlider" min="0" max="1500" value="0" step="50">
+                <span class="smooth-val" id="chakraDelayValue">0</span>
             </div>
             <div class="smooth-row">
                 <span class="smooth-label">
                     <label for="chakraHoldSlider">Удержание свечения (мс):</label>
                     <button type="button" class="help-btn" data-help="chakraHold" aria-label="Справка: Удержание свечения чакр">?</button>
                 </span>
-                <input type="range" id="chakraHoldSlider" min="0" max="2000" value="450" step="50">
-                <span class="smooth-val" id="chakraHoldValue">450</span>
+                <input type="range" id="chakraHoldSlider" min="0" max="2000" value="500" step="50">
+                <span class="smooth-val" id="chakraHoldValue">500</span>
             </div>
             <div class="smooth-note">Задержка отсекает случайные вспышки · удержание убирает дрожание при провалах</div>
         </div>
@@ -763,12 +763,12 @@ const PARAM_HELP = {
     chakraDelay: {
         title: 'Задержка включения чакр (мс)',
         body: 'Защищает индикаторы чакр от ложных вспышек: круг загорается только после непрерывного попадания в диапазон.',
-        rec: 'Рекомендуется: 250–400 мс (по умолчанию 300). Для быстрых ударов можно уменьшить до 100–150 мс.'
+        rec: 'По умолчанию: 0 мс (мгновенный отклик). Для защиты от случайных вспышек можно поставить 150–300 мс.'
     },
     chakraHold: {
         title: 'Удержание свечения (мс)',
         body: 'Продолжает подсвечивать чакру после краткого провала громкости, чтобы индикатор не мигал при затухании чаши.',
-        rec: 'Рекомендуется: 400–600 мс (по умолчанию 450). Увеличьте, если чаша звучит волнами.'
+        rec: 'Рекомендуется: 400–600 мс (по умолчанию 500). Увеличьте, если чаша звучит волнами.'
     },
     tolerance: {
         title: 'Допуск совпадения (± Гц)',
@@ -1256,8 +1256,8 @@ const DEFAULT_DISPLAY_SETTINGS = {
     chakraColRatio: 56,
     freqSmoothMs: 180,
     freqDelayMs: 130,
-    chakraDelayMs: 300,
-    chakraHoldMs: 450
+    chakraDelayMs: 0,
+    chakraHoldMs: 500
 };
 let displaySettings = { ...DEFAULT_DISPLAY_SETTINGS };
 try {
@@ -1382,15 +1382,35 @@ let chakraStabilizers = Object.fromEntries(
 );
 let log = [], loggedKeys = new Set();
 
-function showTooltip(text, x, y) {
+function hideTooltip() {
     const tip = $('freqTooltip');
+    tip.style.display = 'none';
+    delete tip.dataset.source;
+    clearTimeout(showTooltip._t);
+}
+
+function showTooltip(text, x, y, source = 'generic') {
+    const tip = $('freqTooltip');
+    if (source === 'chakra' && tip.style.display === 'block' && tip.dataset.source === 'chakra' && tip.textContent === text) {
+        hideTooltip();
+        return;
+    }
     tip.textContent = text;
+    tip.dataset.source = source;
     tip.style.display = 'block';
     tip.style.left = Math.min(Math.max(10, x + 12), window.innerWidth - 270) + 'px';
     tip.style.top = Math.max(10, y - 42) + 'px';
     clearTimeout(showTooltip._t);
-    showTooltip._t = setTimeout(() => { tip.style.display = 'none'; }, 3500);
+    showTooltip._t = setTimeout(hideTooltip, 3500);
 }
+
+$('freqTooltip').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => {
+    const tip = $('freqTooltip');
+    if (tip.style.display === 'block' && tip.dataset.source === 'chakra') {
+        hideTooltip();
+    }
+});
 
 function renderChakraNodes(containerId, prefix) {
     const el = $(containerId);
@@ -1409,7 +1429,7 @@ function renderChakraNodes(containerId, prefix) {
         const c = CHAKRAS[idx];
         node.addEventListener('click', e => {
             e.stopPropagation();
-            showTooltip(`${c.name} · ${c.freq} Гц`, e.clientX, e.clientY);
+            showTooltip(`${c.name} · ${c.freq} Гц`, e.clientX, e.clientY, 'chakra');
         });
     });
 }
@@ -1492,20 +1512,23 @@ function updateDurationDashboard() {
         el.innerHTML = entries.slice(0, 5).map((x, i) => {
             const pct = Math.min(100, (x.duration / maxDur) * 100);
             const color = isTarget ? '#ffd36a' : getColorHybrid(x.freq);
-            return `<div class="rank-row" data-tip-freq="${x.freq}">
+            return `<div class="rank-row"${isTarget ? ` data-tip-freq="${x.freq}"` : ''}>
                 <span class="rank-no">${i + 1}</span>
                 <b>${x.freq.toFixed(1)} <small>Гц</small></b>
                 <span class="rank-time">${fmtDuration(x.duration)}</span>
                 <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%;background:${color}"></div></div>
             </div>`;
         }).join('');
-        el.querySelectorAll('[data-tip-freq]').forEach(row => {
-            row.addEventListener('click', e => {
-                const f = Number(row.dataset.tipFreq);
-                const desc = FREQ_DATABASE[f] || 'Измеренная частота без описания в списке.';
-                showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, e.clientX, e.clientY);
+        if (isTarget) {
+            el.querySelectorAll('[data-tip-freq]').forEach(row => {
+                row.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const f = Number(row.dataset.tipFreq);
+                    const desc = FREQ_DATABASE[f] || 'Измеренная частота без описания в списке.';
+                    showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, e.clientX, e.clientY, 'list');
+                });
             });
-        });
+        }
     };
 
     const allRows = Object.entries(rawFrequencyDurations)
@@ -1673,6 +1696,7 @@ document.querySelectorAll('.help-btn[data-help]').forEach(btn => {
 $('closeParamHelpBtn').addEventListener('click', closeParamHelp);
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        hideTooltip();
         if ($('paramHelpCard').classList.contains('show')) closeParamHelp();
         else if ($('settingsOverlay').classList.contains('show')) $('settingsOverlay').classList.remove('show');
     }
@@ -1703,6 +1727,10 @@ $('exportBowlCSV').addEventListener('click', () => {
     const a = document.createElement('a'); a.href = url; a.download = 'frequency-studio-log.csv'; a.click(); URL.revokeObjectURL(url);
 });
 $('clearBowlLog').addEventListener('click', () => { log = []; loggedKeys.clear(); });
+
+window.addEventListener('DOMContentLoaded', () => {
+    startMic();
+});
 </script>
 </body>
 </html>
