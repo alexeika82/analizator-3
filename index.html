@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Frequency Studio PRO — Чаши и частоты</title>
     <meta name="theme-color" content="#080914">
-    <meta name="description" content="Мобильный анализатор звука, поиск частот и визуализация семи чакр">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Мобильный анализатор звука, поиск частот, 7 чакр и узоры по звуку: Хладни, сетка, полярный, гармоника, звезда, спираль, гексагон, Вороной, Лиссажу">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Frequency Studio">
@@ -17,16 +18,27 @@
             --ok: #42d889;
             --chakra-col: 56%;
         }
-        * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
             background: radial-gradient(ellipse at 50% 5%, #252447 0%, #11162b 42%, #080b18 100%);
             color: #f4f4ff;
-            font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        /* Текст, который полезно выделять/копировать (справка, тултип, диагностика, показания) */
+        .readout-main, .freq-tooltip, .param-help-body, .param-help-rec, .diag-text {
+            -webkit-user-select: text;
+            user-select: text;
         }
         button, select, input { font: inherit; }
+        button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid #cfc4ff;
+            outline-offset: 2px;
+        }
 
         .app {
             display: flex;
@@ -34,7 +46,7 @@
             height: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 8px 10px 10px;
+            padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
             gap: 8px;
         }
 
@@ -47,21 +59,21 @@
             flex-shrink: 0;
         }
         h1 { font-size: .92rem; color: #f4edff; letter-spacing: 1.2px; font-weight: 800; }
-        .sub { font-size: .58rem; color: #a7afd0; margin-top: 1px; }
+        .sub { font-size: .66rem; color: #a7afd0; margin-top: 1px; }
         .header-btns { display: flex; gap: 6px; align-items: center; }
         .icon-btn {
             background: #20243b;
             border: 1px solid #525879;
             color: #e5ddff;
-            font-size: .7rem;
-            padding: 5px 11px;
+            font-size: .76rem;
+            padding: 7px 12px;
             border-radius: 10px;
             cursor: pointer;
-            min-height: 32px;
+            min-height: 40px;
         }
         .icon-btn:active { background: var(--accent); color: #0b0d1b; }
 
-        /* CONTROL BAR (3 кнопки) */
+        /* CONTROL BAR (3 кнопки: СТАРТ, ПАУЗА, СБРОС) */
         .control-bar {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -73,12 +85,13 @@
             border: 1px solid #8e82c9;
             color: #f4efff;
             border-radius: 12px;
-            padding: 8px 8px;
+            padding: 8px 6px;
             font-size: .74rem;
             font-weight: 700;
             cursor: pointer;
-            min-height: 38px;
-            transition: all .15s;
+            min-height: 42px;
+            white-space: nowrap;
+            transition: transform .15s, background-color .15s, border-color .15s, color .15s;
         }
         .main-btn:active { transform: scale(.98); background: var(--accent); color: #080914; }
         .main-btn:disabled { opacity: .38; pointer-events: none; }
@@ -110,7 +123,7 @@
         .readout-main small {
             display: block;
             color: #aeb8db;
-            font-size: .64rem;
+            font-size: .68rem;
             margin-top: 3px;
             white-space: nowrap;
             overflow: hidden;
@@ -124,7 +137,7 @@
             flex-shrink: 0;
         }
         .live-tag {
-            font-size: .58rem;
+            font-size: .64rem;
             color: #c6bbff;
             border: 1px solid #8e7be866;
             padding: 3px 9px;
@@ -133,12 +146,12 @@
         }
         .timer-badge {
             font-family: ui-monospace, monospace;
-            font-size: .74rem;
+            font-size: .8rem;
             color: #ffe0a0;
             font-variant-numeric: tabular-nums;
         }
 
-        /* MAIN WORKSPACE: 7 ЧАКР СЛЕВА (РЕГУЛИРУЕМАЯ ШИРИНА) + ТОП-5 СПРАВА */
+        /* MAIN WORKSPACE: 7 ЧАКР СЛЕВА + ТОП-5 СПРАВА */
         .main-grid {
             flex: 1;
             min-height: 0;
@@ -167,7 +180,10 @@
             position: absolute;
             top: 5%;
             bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
             width: 3px;
+            border-radius: 2px;
             background: linear-gradient(#a56cff, #547cff, #42d8e6, #43dc91, #ffd35c, #ff9c4c, #ff5979);
             opacity: .8;
             box-shadow: 0 0 14px #9f8aff;
@@ -181,8 +197,9 @@
             border: 1px solid rgba(174, 158, 255, .38);
             color: #e6e1ff;
             border-radius: 9px;
-            padding: 5px 9px;
-            font-size: .64rem;
+            padding: 6px 10px;
+            min-height: 36px;
+            font-size: .68rem;
             font-weight: 600;
             cursor: pointer;
         }
@@ -194,8 +211,14 @@
             width: clamp(34px, min(7.2dvh, 14vw), 72px);
             height: clamp(34px, min(7.2dvh, 14vw), 72px);
             border-radius: 50%;
-            border: 2px solid color-mix(in srgb, var(--chakra), white 30%);
+            padding: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 2px solid #9a94c4; /* фолбэк для браузеров без color-mix */
+            border-color: color-mix(in srgb, var(--chakra), white 30%);
+            background: radial-gradient(circle, #6e6a8f 0 22%, #2a2a44 44%, rgba(10,12,25,.95) 76%); /* фолбэк */
             background: radial-gradient(circle, var(--chakra) 0 22%, color-mix(in srgb, var(--chakra), transparent 65%) 44%, rgba(10,12,25,.95) 76%);
+            box-shadow: 0 0 11px rgba(139,124,255,.35), inset 0 0 12px rgba(139,124,255,.3); /* фолбэк */
             box-shadow: 0 0 11px color-mix(in srgb, var(--chakra), transparent 55%), inset 0 0 12px color-mix(in srgb, var(--chakra), transparent 60%);
             opacity: .46;
             cursor: pointer;
@@ -204,12 +227,13 @@
         .chakra-node.active {
             opacity: 1;
             transform: scale(1.18);
-            box-shadow: 0 0 14px var(--chakra), 0 0 28px var(--chakra), 0 0 48px color-mix(in srgb, var(--chakra), transparent 20%), inset 0 0 16px #fff;
+            box-shadow: 0 0 14px var(--chakra), 0 0 28px var(--chakra), 0 0 48px var(--chakra), inset 0 0 16px #fff;
             animation: chakraNeonPulse 1.8s ease-in-out infinite;
         }
+        /* Пульсация только через transform/opacity — дешевле для GPU и батареи */
         @keyframes chakraNeonPulse {
-            0%, 100% { filter: brightness(1); transform: scale(1.12); }
-            50% { filter: brightness(1.45); transform: scale(1.22); }
+            0%, 100% { transform: scale(1.12); opacity: 1; }
+            50% { transform: scale(1.22); opacity: .86; }
         }
 
         /* RIGHT: ТОП-5 КАРТОЧКИ */
@@ -239,7 +263,7 @@
             background: linear-gradient(145deg, #8b68ff1c, #ffffff04);
         }
         .duration-label {
-            font-size: .68rem;
+            font-size: .72rem;
             color: #d4daf2;
             font-weight: 700;
             white-space: nowrap;
@@ -263,35 +287,23 @@
             padding-top: 4px;
             border-top: 1px solid #ffffff12;
             color: #f4f2ff;
-            font-size: .68rem;
+            font-size: .72rem;
             cursor: pointer;
         }
         .rank-row:first-child { border-top: 0; padding-top: 0; }
-        .rank-no { color: #999fc0; font-size: .6rem; font-weight: 700; }
+        .rank-no { color: #999fc0; font-size: .64rem; font-weight: 700; }
         .rank-row b {
-            font: 750 .72rem ui-monospace, monospace;
+            font: 750 .76rem ui-monospace, monospace;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             font-variant-numeric: tabular-nums;
         }
-        .rank-row b small { font-size: .56rem; color: #aeb8d8; }
-        .rank-time { font-size: .6rem; color: #b5bbd6; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .rank-row b small { font-size: .6rem; color: #aeb8d8; }
+        .rank-time { font-size: .64rem; color: #b5bbd6; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .rank-bar { grid-column: 1 / -1; height: 3px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; margin-top: 2px; }
         .rank-bar-fill { height: 100%; border-radius: 2px; transition: width .25s ease; }
-        .duration-ranking > small { font-size: .64rem; color: #969fbe; line-height: 1.35; }
-
-        @media (max-width: 640px) {
-            .app { padding: 6px 6px 8px; gap: 6px; }
-            .main-grid { gap: 6px; }
-            .chakra-column { padding: 12px 6px; border-radius: 14px; }
-            .chakra-fullscreen-btn { padding: 4px 6px; font-size: .56rem; top: 6px; right: 6px; }
-            .duration-card { padding: 8px 8px; border-radius: 12px; gap: 5px; }
-            .duration-label { font-size: .58rem; }
-            .rank-row { grid-template-columns: 11px minmax(0, 1fr) auto; gap: 3px; font-size: .56rem; }
-            .rank-row b { font-size: .58rem; }
-            .rank-time { font-size: .5rem; }
-        }
+        .duration-ranking > small { font-size: .68rem; color: #969fbe; line-height: 1.35; }
 
         /* ЧИСТЫЙ РЕЖИМ: ТОЛЬКО МГНОВЕННАЯ ЧАСТОТА СВЕРХУ И 7 ЧАКР */
         .chakra-only-overlay {
@@ -303,7 +315,7 @@
             align-items: center;
             justify-content: center;
             gap: clamp(18px, 4dvh, 36px);
-            padding: 20px 16px;
+            padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
             background:
                 radial-gradient(circle at 50% 45%, rgba(139, 124, 255, 0.22), transparent 60%),
                 radial-gradient(ellipse at 50% 5%, #2b2757 0%, #11162b 45%, #070a16 100%);
@@ -311,14 +323,15 @@
         .chakra-only-overlay.show { display: flex; }
         .chakra-only-back {
             position: fixed;
-            top: max(12px, env(safe-area-inset-top));
-            right: 12px;
+            top: max(12px, calc(env(safe-area-inset-top) + 8px));
+            right: calc(12px + env(safe-area-inset-right));
             background: rgba(32, 36, 59, 0.85);
             border: 1px solid rgba(174, 158, 255, 0.45);
             color: #f4efff;
             border-radius: 12px;
-            padding: 7px 12px;
-            font-size: .72rem;
+            padding: 8px 14px;
+            min-height: 40px;
+            font-size: .76rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -344,7 +357,10 @@
             position: absolute;
             top: 4%;
             bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%);
             width: 3px;
+            border-radius: 2px;
             background: linear-gradient(#a56cff, #547cff, #42d8e6, #43dc91, #ffd35c, #ff9c4c, #ff5979);
             opacity: .85;
             box-shadow: 0 0 18px #9f8aff;
@@ -354,6 +370,201 @@
             height: clamp(54px, 9.2dvh, 84px);
         }
 
+        /* ВИЗУАЛИЗАЦИЯ: ПЕРЕКЛЮЧАТЕЛЬ «ЧАКРЫ / ФИГУРЫ ХЛАДНИ» */
+        .viz-toggle-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 3;
+            background: rgba(16, 20, 42, .85);
+            border: 1px solid rgba(174, 158, 255, .38);
+            color: #e6e1ff;
+            border-radius: 9px;
+            padding: 6px 10px;
+            min-height: 36px;
+            font-size: .68rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .15s, background-color .15s, color .15s;
+        }
+        .viz-toggle-btn:hover { border-color: var(--accent); }
+        .chakra-column.chladni-mode { padding: 8px; align-items: stretch; justify-content: stretch; }
+        .chakra-column.chladni-mode:before { display: none; }
+        .chakra-column.chladni-mode .chakra-node { display: none; }
+        .chakra-column.chladni-mode .viz-toggle-btn { border-color: rgba(103, 232, 249, .6); color: #d6faff; background: rgba(8, 14, 32, .82); }
+        .chladni-panel {
+            display: none;
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #030712;
+        }
+        .chakra-column.chladni-mode .chladni-panel { display: block; }
+        .chladni-panel canvas, .chladni-full-wrap canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #030712;
+        }
+        .chladni-hud {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            pointer-events: none;
+            gap: 6px;
+        }
+        /* В карточке сверху оставляем место кнопкам «Узоры по звуку» и «Полный экран» */
+        .chladni-panel .chladni-hud { padding: 46px 10px 12px; }
+        .chladni-hud-top, .chladni-hud-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .chladni-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(3, 7, 18, .62);
+            border: 1px solid rgba(255, 255, 255, .14);
+            color: #dbe6ff;
+            font-size: .62rem;
+            font-weight: 700;
+            line-height: 1.25;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        .chladni-badge.chladni-freq {
+            font-family: ui-monospace, monospace;
+            font-size: .82rem;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 12px rgba(125, 211, 252, .7);
+        }
+        .chladni-badge.chladni-status { font-weight: 600; color: #b9c6ea; max-width: 100%; }
+        .chladni-badge.chladni-amp {
+            font-family: ui-monospace, monospace;
+            font-variant-numeric: tabular-nums;
+            min-width: 78px;
+            justify-content: flex-end;
+        }
+        .chladni-badge.chladni-amp i {
+            display: block;
+            width: 46px;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #67e8f9, #ffd36b);
+            transform-origin: left center;
+            transform: scaleX(0);
+            transition: transform .12s linear;
+        }
+
+        /* ПОЛНОЭКРАННЫЙ РЕЖИМ ФИГУРЫ ХЛАДНИ */
+        .chladni-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 210;
+            display: none;
+            flex-direction: column;
+            padding: calc(56px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+            background:
+                radial-gradient(circle at 50% 45%, rgba(34, 40, 74, .85), transparent 65%),
+                radial-gradient(ellipse at 50% 5%, #20264a 0%, #0b1022 48%, #030712 100%);
+        }
+        .chladni-overlay.show { display: flex; }
+        .chladni-full-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(174, 158, 255, .26);
+            background: #030712;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .5);
+        }
+        .chladni-overlay .chladni-badge { font-size: .72rem; padding: 5px 10px; }
+        .chladni-overlay .chladni-badge.chladni-freq { font-size: .98rem; }
+        .chladni-overlay .chladni-badge.chladni-amp i { width: 72px; }
+
+        /* Бейдж-селект узора в HUD (карточка и полный экран) */
+        .chladni-badge.chladni-pattern-badge {
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+        .chladni-pattern-select {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            background: transparent;
+            border: 0;
+            border-radius: 8px;
+            color: inherit;
+            font: inherit;
+            font-weight: 700;
+            line-height: 1.25;
+            padding: 3px 20px 3px 8px;
+            margin: 0;
+            max-width: min(62vw, 230px);
+            text-overflow: ellipsis;
+            cursor: pointer;
+            pointer-events: auto;
+            outline: none;
+        }
+        .chladni-overlay .chladni-pattern-select { padding: 5px 24px 5px 10px; max-width: min(70vw, 320px); }
+        .chladni-pattern-select:focus-visible { outline: 1px solid rgba(103, 232, 249, .85); outline-offset: -1px; }
+        .chladni-pattern-badge::after {
+            content: '▾';
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: .56rem;
+            color: #9fb4e6;
+            pointer-events: none;
+        }
+        .chladni-overlay .chladni-pattern-badge::after { right: 9px; font-size: .64rem; }
+        .chladni-pattern-select option { background: #0d1225; color: #eaf2ff; }
+
+        /* Сетка узоров в настройках (9 вариантов, как на cymavis.com) */
+        .viz-pattern-block { display: flex; flex-direction: column; gap: 6px; }
+        .viz-pattern-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #aeb8d8; font-size: .68rem; font-weight: 600; }
+        .viz-pattern-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .viz-pattern-btn {
+            background: #0d1225;
+            color: #cfd6f2;
+            border: 1px solid #3c456c;
+            border-radius: 8px;
+            padding: 8px 6px;
+            min-height: 38px;
+            font-size: .72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s;
+        }
+        .viz-pattern-btn:hover { border-color: rgba(103, 232, 249, .55); color: #eaf9ff; }
+        .viz-pattern-btn:focus-visible { outline: 2px solid rgba(103, 232, 249, .85); outline-offset: 1px; }
+        .viz-pattern-btn.active {
+            background: rgba(34, 211, 238, .15);
+            border-color: rgba(103, 232, 249, .72);
+            color: #d6faff;
+            box-shadow: inset 0 0 0 1px rgba(103, 232, 249, .22);
+        }
+
         /* SETTINGS DRAWER */
         .settings-overlay {
             position: fixed;
@@ -361,8 +572,9 @@
             background: rgba(5,7,18,.82);
             z-index: 100;
             display: none;
-            padding: 12px;
+            padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
             overflow-y: auto;
+            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
         }
         .settings-overlay.show { display: block; }
@@ -379,33 +591,45 @@
             position: relative;
         }
         .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .modal-head h2 { font-size: .88rem; color: #f2efff; }
+        .modal-head h2 { font-size: .92rem; color: #f2efff; }
         .modal-head-btns { display: flex; gap: 6px; align-items: center; }
-        .studio-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+        .studio-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
         .studio-controls-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         @media (max-width: 560px) { .studio-controls-3 { grid-template-columns: 1fr; } }
         .studio-field { background: rgba(255,255,255,.035); border: 1px solid rgba(157,166,220,.15); border-radius: 10px; padding: 8px; }
         .field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
-        .studio-field label { display: block; color: #aeb8d8; font-size: .62rem; margin-bottom: 0; }
-        .studio-field select { width: 100%; background: #0d1225; color: #f3f2ff; border: 1px solid #3c456c; border-radius: 7px; padding: 6px; font-size: .72rem; }
+        .studio-field label { display: block; color: #aeb8d8; font-size: .68rem; margin-bottom: 0; }
+        .studio-field select {
+            width: 100%;
+            background: #0d1225;
+            color: #f3f2ff;
+            border: 1px solid #3c456c;
+            border-radius: 7px;
+            padding: 7px 8px;
+            min-height: 36px;
+            font-size: .76rem;
+        }
 
         .help-btn {
+            position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            height: 18px;
-            min-width: 18px;
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
             border-radius: 50%;
             border: 1px solid rgba(162, 139, 255, .55);
             background: rgba(139, 124, 255, .14);
             color: #e4ddff;
-            font-size: .62rem;
+            font-size: .68rem;
             font-weight: 800;
             line-height: 1;
             cursor: pointer;
-            transition: background .15s, border-color .15s, transform .12s;
+            transition: background-color .15s, border-color .15s, transform .12s;
         }
+        /* Невидимая зона нажатия 38×38 px вокруг маленькой кнопки «?» */
+        .help-btn::after { content: ''; position: absolute; inset: -8px; }
         .help-btn:hover, .help-btn.active {
             background: var(--accent);
             border-color: #d6ceff;
@@ -430,7 +654,7 @@
             margin-bottom: 5px;
         }
         .param-help-title {
-            font-size: .74rem;
+            font-size: .78rem;
             font-weight: 800;
             color: #f4efff;
         }
@@ -439,23 +663,24 @@
             border: 1px solid rgba(174,158,255,.35);
             color: #e5ddff;
             border-radius: 7px;
-            padding: 2px 7px;
-            font-size: .64rem;
+            padding: 4px 11px;
+            min-height: 32px;
+            font-size: .68rem;
             cursor: pointer;
         }
         .param-help-body {
-            font-size: .67rem;
+            font-size: .72rem;
             color: #cfd6f2;
             line-height: 1.45;
         }
         .param-help-rec {
             margin-top: 6px;
-            padding: 6px 8px;
+            padding: 7px 9px;
             border-radius: 8px;
             background: rgba(66, 216, 137, .1);
             border: 1px solid rgba(66, 216, 137, .35);
             color: #b7f5d2;
-            font-size: .64rem;
+            font-size: .68rem;
             line-height: 1.38;
         }
 
@@ -468,19 +693,20 @@
             flex-direction: column;
             gap: 8px;
         }
-        .smooth-box-title { font-size: .68rem; font-weight: 700; color: #e4e7ff; }
+        .smooth-box-title { font-size: .72rem; font-weight: 700; color: #e4e7ff; }
         .smooth-row {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(105px, 1.4fr) auto;
             align-items: center;
             gap: 8px;
-            font-size: .66rem;
+            font-size: .7rem;
             color: #dce1fa;
         }
         .smooth-label { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
-        .smooth-label label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .smooth-label label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
         .smooth-row input[type="range"] {
             -webkit-appearance: none;
+            appearance: none;
             width: 100%;
             height: 6px;
             background: #1b2240;
@@ -491,8 +717,16 @@
         }
         .smooth-row input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #a28bff;
+            cursor: pointer;
+        }
+        .smooth-row input[type="range"]::-moz-range-thumb {
             width: 20px;
             height: 20px;
+            border: 0;
             border-radius: 50%;
             background: #a28bff;
             cursor: pointer;
@@ -505,7 +739,7 @@
             text-align: right;
             font-variant-numeric: tabular-nums;
         }
-        .smooth-note { font-size: .56rem; color: #96a4d2; margin-top: -4px; }
+        .smooth-note { font-size: .62rem; color: #96a4d2; margin-top: -4px; line-height: 1.35; }
 
         .studio-toggle {
             display: flex;
@@ -513,76 +747,212 @@
             justify-content: space-between;
             gap: 8px;
             color: #dce1fa;
-            font-size: .66rem;
+            font-size: .7rem;
             background: rgba(255,255,255,.025);
             border: 1px solid rgba(157,166,220,.12);
             border-radius: 9px;
-            padding: 7px 9px;
+            padding: 8px 10px;
         }
-        .studio-toggle-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-        .studio-toggle input { accent-color: #a28bff; width: 16px; height: 16px; flex-shrink: 0; }
+        .studio-toggle-left { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+        .studio-toggle-left label { cursor: pointer; }
+        .studio-toggle input[type="checkbox"] {
+            accent-color: #a28bff;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
         .studio-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .studio-action { background: #202746; border: 1px solid #535d8d; color: #e9eaff; border-radius: 9px; padding: 6px 10px; font-size: .66rem; cursor: pointer; }
-        .diag-text { font-size: .6rem; color: #9da8ce; text-align: center; }
+        .studio-action {
+            background: #202746;
+            border: 1px solid #535d8d;
+            color: #e9eaff;
+            border-radius: 9px;
+            padding: 8px 12px;
+            min-height: 36px;
+            font-size: .7rem;
+            cursor: pointer;
+        }
+        .studio-action:active { background: var(--accent); color: #080914; }
+        .diag-text { font-size: .64rem; color: #9da8ce; text-align: center; line-height: 1.4; }
 
         .freq-tooltip {
             position: fixed;
             background: #0d1225;
             border: 1px solid var(--accent);
             color: #f4f2ff;
-            padding: 8px 11px;
+            padding: 9px 12px;
             border-radius: 10px;
-            font-size: .68rem;
+            font-size: .72rem;
             font-weight: 600;
             z-index: 9999;
             display: none;
-            max-width: 260px;
+            max-width: min(280px, calc(100vw - 16px));
             line-height: 1.35;
             box-shadow: 0 10px 30px #000a;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* Компактный режим для невысоких экранов (ландшафт телефона) */
+        @media (max-height: 600px) {
+            .app {
+                gap: 4px;
+                padding-top: calc(4px + env(safe-area-inset-top));
+                padding-bottom: calc(4px + env(safe-area-inset-bottom));
+            }
+            .readout-bar { padding: 6px 12px; }
+            .main-btn { min-height: 36px; padding: 6px 4px; }
+            .chakra-column { padding: 6px 8px; }
+            .chakra-column.chladni-mode { padding: 5px; }
+            .viz-toggle-btn { min-height: 30px; padding: 4px 7px; top: 5px; left: 5px; }
+            .chakra-fullscreen-btn { min-height: 30px; padding: 4px 7px; top: 5px; right: 5px; }
+            .chladni-panel .chladni-hud { padding: 36px 8px 6px; }
+            .chladni-badge { font-size: .56rem; padding: 2px 6px; }
+            .chladni-badge.chladni-freq { font-size: .72rem; }
+            .chladni-pattern-select { padding: 2px 17px 2px 6px; }
+            .chladni-pattern-badge::after { right: 5px; }
+            .chladni-overlay .chladni-pattern-select { padding: 4px 22px 4px 8px; }
+            .chakra-node { width: clamp(24px, min(7dvh, 12vw), 56px); height: clamp(24px, min(7dvh, 12vw), 56px); }
+            .duration-card { padding: 8px 10px; gap: 4px; }
+            .rank-row { font-size: .66rem; padding-top: 2px; }
+            .rank-row b { font-size: .68rem; }
+        }
+
+        /* Мобильные размеры (без смены раскладки) */
+        @media (max-width: 640px) {
+            .app {
+                padding: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+                gap: 6px;
+            }
+            .main-grid { gap: 6px; }
+            .header { gap: 6px; }
+            h1 { font-size: .84rem; letter-spacing: .8px; }
+            .sub { font-size: .6rem; }
+            .icon-btn { padding: 7px 10px; font-size: .72rem; }
+            .control-bar { gap: 6px; }
+            .main-btn { font-size: .64rem; padding: 7px 3px; border-radius: 10px; }
+            .readout-bar { padding: 8px 12px; }
+            .readout-main small { font-size: .64rem; }
+            .chakra-column { padding: 10px 6px; border-radius: 14px; }
+            .chakra-column.chladni-mode { padding: 6px; }
+            .chakra-node { width: clamp(26px, min(6.2dvh, 12vw), 64px); height: clamp(26px, min(6.2dvh, 12vw), 64px); }
+            .chakra-fullscreen-btn { padding: 5px 8px; font-size: .62rem; top: 6px; right: 6px; }
+            .viz-toggle-btn { padding: 5px 8px; font-size: .62rem; top: 6px; left: 6px; }
+            .chladni-panel .chladni-hud { padding: 42px 8px 8px; }
+            .chladni-badge { font-size: .58rem; padding: 3px 6px; }
+            .chladni-badge.chladni-freq { font-size: .74rem; }
+            .chladni-pattern-select { padding: 3px 18px 3px 6px; max-width: 56vw; }
+            .chladni-pattern-badge::after { right: 5px; font-size: .5rem; }
+            .viz-pattern-btn { min-height: 40px; }
+            .duration-card { padding: 8px; border-radius: 12px; gap: 5px; }
+            .duration-label { font-size: .68rem; }
+            .rank-row { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px; font-size: .66rem; }
+            .rank-row b { font-size: .68rem; }
+            .rank-time { font-size: .62rem; }
+            .duration-ranking > small { font-size: .62rem; }
+        }
+
+        /* Портретный телефон: чакры сверху, две карточки топ-5 рядом снизу */
+        @media (max-width: 640px) and (min-height: 520px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: minmax(0, 1fr) auto;
+                gap: 6px;
+            }
+            .side-rankings {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 6px;
+                height: auto;
+                overflow: visible;
+            }
+            .duration-card { flex: initial; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .001ms !important;
+                scroll-behavior: auto !important;
+            }
+            .chakra-node.active { animation: none; transform: scale(1.15); }
         }
     </style>
 </head>
 <body>
-<div class="freq-tooltip" id="freqTooltip"></div>
+<div class="freq-tooltip" id="freqTooltip" role="tooltip" aria-live="polite"></div>
 
-<div class="chakra-only-overlay" id="chakraOnlyOverlay" aria-label="Режим семи чакр">
-    <button type="button" class="chakra-only-back" id="exitChakraOnlyBtn">← Назад</button>
+<div class="chakra-only-overlay" id="chakraOnlyOverlay" role="dialog" aria-modal="true" aria-label="Режим семи чакр" aria-hidden="true">
+    <button type="button" class="chakra-only-back" id="exitChakraOnlyBtn" data-autofocus>← Назад</button>
     <div class="chakra-only-freq" id="chakraOnlyFreq">— — —</div>
     <div class="chakra-only-column" id="chakraOnlyColumn"></div>
+</div>
+
+<div class="chladni-overlay" id="chladniOverlay" role="dialog" aria-modal="true" aria-label="Узор по звуку на весь экран" aria-hidden="true">
+    <button type="button" class="chakra-only-back" id="exitChladniBtn" data-autofocus>← Назад</button>
+    <div class="chladni-full-wrap">
+        <canvas id="chladniFullCanvas" role="img" aria-label="Узор из частиц, построенный по звуку"></canvas>
+        <div class="chladni-hud">
+            <div class="chladni-hud-top">
+                <span class="chladni-badge chladni-freq" id="chladniFullFreq">— Гц</span>
+                <span class="chladni-badge chladni-pattern-badge"><select id="chladniFullPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
+            </div>
+            <div class="chladni-hud-bottom">
+                <span class="chladni-badge chladni-status" id="chladniFullStatus">Узор ждёт звук</span>
+                <span class="chladni-badge chladni-amp"><i id="chladniFullAmpBar"></i><span id="chladniFullAmp">0%</span></span>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="app">
     <header class="header">
         <div>
             <h1>✧ FREQUENCY STUDIO PRO</h1>
-            <div class="sub">Поющие чаши · 7 чакр · анализ резонансов</div>
+            <div class="sub">Поющие чаши · 7 чакр · узоры Хладни и cymavis · анализ резонансов</div>
         </div>
         <div class="header-btns">
             <button type="button" class="icon-btn" id="chakraOnlyBtn" title="Только 7 чакр и мгновенная частота">7 чакр</button>
-            <button type="button" class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
+            <button type="button" class="icon-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">⚙️</button>
         </div>
     </header>
 
     <div class="control-bar">
-        <button id="startBtn" class="main-btn">▶ СТАРТ</button>
-        <button id="pauseBtn" class="main-btn pause" disabled>Ⅱ ПАУЗА</button>
-        <button id="resetBtn" class="main-btn reset-btn">↺ СБРОС</button>
+        <button type="button" id="startBtn" class="main-btn" title="Запустить или возобновить прослушивание">▶ СТАРТ</button>
+        <button type="button" id="pauseBtn" class="main-btn pause" title="Пауза или продолжение" disabled>Ⅱ ПАУЗА</button>
+        <button type="button" id="resetBtn" class="main-btn reset-btn" title="Сбросить измерения и начать заново">↺ СБРОС</button>
     </div>
 
     <div class="readout-bar">
         <div class="readout-main">
             <strong id="mobileLiveFreq">— — —</strong>
-            <small id="mobileLiveLabel">Нажмите СТАРТ для анализа микрофона</small>
+            <small id="mobileLiveLabel">Запуск микрофона…</small>
         </div>
         <div class="readout-right">
-            <span class="live-tag" id="mobileLiveState">ГОТОВ</span>
-            <span class="timer-badge" id="timer">00:00:00</span>
+            <span class="live-tag" id="mobileLiveState">ЗАПУСК</span>
+            <span class="timer-badge" id="timer" aria-label="Время сессии">00:00:00</span>
         </div>
     </div>
 
     <main class="main-grid" id="mainGrid">
-        <div class="chakra-column" id="chakraColumn" aria-label="Семь цветовых индикаторов чакр">
+        <div class="chakra-column" id="chakraColumn" aria-label="Визуализация: семь чакр или узоры по звуку">
             <button type="button" class="chakra-fullscreen-btn" id="chakraCardFullscreenBtn" title="Развернуть чакры">⛶ Полный экран</button>
+            <button type="button" class="viz-toggle-btn" id="vizToggleBtn" aria-pressed="false" title="Переключить визуализацию: чакры / узоры по звуку (Хладни и др.)">✦ Узоры по звуку</button>
+            <div class="chladni-panel" id="chladniPanel">
+                <canvas id="chladniCanvas" role="img" aria-label="Узор из частиц, построенный по доминирующей частоте звука"></canvas>
+                <div class="chladni-hud">
+                    <div class="chladni-hud-top">
+                        <span class="chladni-badge chladni-freq" id="chladniFreq">— Гц</span>
+                        <span class="chladni-badge chladni-pattern-badge"><select id="chladniPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
+                    </div>
+                    <div class="chladni-hud-bottom">
+                        <span class="chladni-badge chladni-status" id="chladniStatus">Узор ждёт звук</span>
+                        <span class="chladni-badge chladni-amp"><i id="chladniAmpBar"></i><span id="chladniAmp">0%</span></span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="side-rankings">
@@ -599,13 +969,13 @@
 </div>
 
 <!-- НАСТРОЙКИ И ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ -->
-<div class="settings-overlay" id="settingsOverlay">
-    <div class="settings-modal">
+<div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
         <div class="modal-head">
-            <h2>⚙️ Настройки анализатора</h2>
+            <h2 id="settingsTitle">⚙️ Настройки анализатора</h2>
             <div class="modal-head-btns">
                 <button type="button" class="icon-btn" id="resetDefaultsBtn" title="Сбросить настройки по умолчанию">↺ По умолчанию</button>
-                <button type="button" class="icon-btn" id="closeSettingsBtn">✕ Закрыть</button>
+                <button type="button" class="icon-btn" id="closeSettingsBtn" data-autofocus>✕ Закрыть</button>
             </div>
         </div>
 
@@ -628,7 +998,7 @@
                 <input type="range" id="chakraColRatioSlider" min="20" max="85" value="56" step="1">
                 <span class="smooth-val" id="chakraColRatioValue">56%</span>
             </div>
-            <div class="smooth-note">Меньше = шире списки топ-5 · больше = шире колонка с 7 чакрами</div>
+            <div class="smooth-note">Меньше = шире списки топ-5 · больше = шире колонка с 7 чакрами (действует на широких экранах)</div>
         </div>
 
         <div class="smooth-box">
@@ -673,6 +1043,61 @@
             <div class="smooth-note">Задержка отсекает случайные вспышки · удержание убирает дрожание при провалах</div>
         </div>
 
+        <div class="smooth-box">
+            <div class="smooth-box-title">Визуализация звука вместо чакр — узоры как на cymavis.com</div>
+            <div class="studio-controls">
+                <div class="studio-field">
+                    <div class="field-head">
+                        <label for="vizMode">Режим визуализации</label>
+                        <button type="button" class="help-btn" data-help="vizMode" aria-label="Справка: Режим визуализации">?</button>
+                    </div>
+                    <select id="vizMode">
+                        <option value="chakras">Светящиеся 7 чакр</option>
+                        <option value="chladni">Узоры по звуку (частицы)</option>
+                    </select>
+                </div>
+                <div class="studio-field">
+                    <div class="field-head">
+                        <label for="chladniPalette">Цвет узора</label>
+                        <button type="button" class="help-btn" data-help="chladniPalette" aria-label="Справка: Цвет узора">?</button>
+                    </div>
+                    <select id="chladniPalette">
+                        <option value="rainbow">Радуга (как на cymavis)</option>
+                        <option value="cyan">Неон · циан</option>
+                        <option value="gold">Золото</option>
+                        <option value="fire">Огонь</option>
+                        <option value="earth">Земля</option>
+                        <option value="white">Белый лёд</option>
+                        <option value="fade">Закат · розовый</option>
+                        <option value="spread">Спектр</option>
+                        <option value="split">Синий / оранжевый</option>
+                        <option value="fan">Веер</option>
+                        <option value="ripples">Волны</option>
+                        <option value="comet">Комета</option>
+                    </select>
+                </div>
+            </div>
+            <div class="viz-pattern-block">
+                <div class="viz-pattern-title">
+                    <span id="vizPatternLabel">Узор — 9 вариантов как на cymavis.com</span>
+                    <button type="button" class="help-btn" data-help="vizPattern" aria-label="Справка: Узор визуализации">?</button>
+                </div>
+                <div class="viz-pattern-grid" id="vizPatternGrid" role="group" aria-labelledby="vizPatternLabel">
+                    <button type="button" class="viz-pattern-btn active" data-pattern="chladni" aria-pressed="true" title="Chladni — фигуры Хладни на квадратной пластине">Хладни</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="grid" aria-pressed="false" title="Grid — квадратная сетка">Сетка</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="polar" aria-pressed="false" title="Polar — круговая мембрана (функции Бесселя)">Полярный</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="harmonic" aria-pressed="false" title="Harmonic — сумма трёх гармоник">Гармоника</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="star" aria-pressed="false" title="Star — звезда на круглой мембране">Звезда</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="spiral" aria-pressed="false" title="Spiral — спиральные рукава">Спираль</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="hexagonal" aria-pressed="false" title="Hexagonal — шестиугольная пластина">Гексагон</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="voronoi" aria-pressed="false" title="Voronoi — кольцевые ячейки Вороного">Вороной</button>
+                    <button type="button" class="viz-pattern-btn" data-pattern="lissajous" aria-pressed="false" title="Lissajous — фигуры Лиссажу">Лиссажу</button>
+                </div>
+                <div class="smooth-note">Выбор узора сразу включает визуализацию вместо чакр. На карточке узор можно переключать прямо в бейдже с его названием (▾).</div>
+            </div>
+            <div class="smooth-note">Частицы «песка» собираются на узловых линиях фигуры по доминирующей частоте звука: 20–5 000 Гц → мода/ступень узора. Форма подложки меняется вместе с узором: квадрат (Хладни, сетка, гармоника, Вороной, Лиссажу), круг (полярный, звезда, спираль) или гексагон.</div>
+        </div>
+
         <div class="studio-controls-3">
             <div class="studio-field">
                 <div class="field-head">
@@ -693,9 +1118,9 @@
                     <button type="button" class="help-btn" data-help="fft" aria-label="Справка: Разрешение FFT">?</button>
                 </div>
                 <select id="bowlFFT">
-                    <option value="4096" selected>4096 · быстрее</option>
-                    <option value="8192">8192 · баланс</option>
-                    <option value="16384">16384 · подробнее</option>
+                    <option value="4096">4096 · быстрее (шаг ~11.7 Гц)</option>
+                    <option value="8192" selected>8192 · баланс (шаг ~5.9 Гц)</option>
+                    <option value="16384">16384 · подробнее (шаг ~2.9 Гц)</option>
                 </select>
             </div>
             <div class="studio-field">
@@ -712,27 +1137,27 @@
             </div>
         </div>
         <div class="studio-controls">
-            <label class="studio-toggle">
+            <div class="studio-toggle">
                 <span class="studio-toggle-left">
-                    <span>Поиск по встроенному списку</span>
+                    <label for="scanDatabase">Поиск по встроенному списку</label>
                     <button type="button" class="help-btn" data-help="scanDatabase" aria-label="Справка: Поиск по встроенному списку">?</button>
                 </span>
                 <input type="checkbox" id="scanDatabase" checked>
-            </label>
-            <label class="studio-toggle">
+            </div>
+            <div class="studio-toggle">
                 <span class="studio-toggle-left">
-                    <span>Поиск 7 чакр</span>
+                    <label for="scanChakras">Поиск 7 чакр</label>
                     <button type="button" class="help-btn" data-help="scanChakras" aria-label="Справка: Поиск 7 чакр">?</button>
                 </span>
                 <input type="checkbox" id="scanChakras" checked>
-            </label>
-            <label class="studio-toggle">
+            </div>
+            <div class="studio-toggle">
                 <span class="studio-toggle-left">
-                    <span>Подсветка чакр</span>
+                    <label for="glowChakras">Подсветка чакр</label>
                     <button type="button" class="help-btn" data-help="glowChakras" aria-label="Справка: Подсветка чакр">?</button>
                 </span>
                 <input type="checkbox" id="glowChakras" checked>
-            </label>
+            </div>
         </div>
 
         <div class="studio-actions">
@@ -740,14 +1165,18 @@
             <button type="button" id="clearBowlLog" class="studio-action">Очистить журнал</button>
         </div>
         <div class="diag-text" id="freqAudioDiagnostic">ДИАГНОСТИКА: нажмите «СТАРТ» для включения микрофона</div>
+        <div class="diag-text" style="opacity:.8">Справочные описания частот носят эзотерический характер и не являются медицинскими рекомендациями.</div>
     </div>
 </div>
 
 <script>
+'use strict';
+
+// ===================== СПРАВКА ПО ПАРАМЕТРАМ =====================
 const PARAM_HELP = {
     chakraColRatio: {
         title: 'Ширина колонки чакр (%)',
-        body: 'Определяет, сколько места по горизонтали занимает вертикальная шкала из 7 чакр относительно карточек «Топ-5».',
+        body: 'Определяет, сколько места по горизонтали занимает вертикальная шкала из 7 чакр относительно карточек «Топ-5». На узких экранах (до 640px) колонки автоматически перестраиваются: чакры сверху, карточки топ-5 рядом снизу.',
         rec: 'Рекомендуется: 50–60% (по умолчанию 56%). Меньше — если важнее читать списки; больше — для визуальной практики.'
     },
     freqSmooth: {
@@ -772,36 +1201,52 @@ const PARAM_HELP = {
     },
     tolerance: {
         title: 'Допуск совпадения (± Гц)',
-        body: 'Насколько далеко от целевой частоты может находиться пик, чтобы программа засчитала попадание в список или чакру.',
+        body: 'Насколько далеко от целевой частоты может находиться пик, чтобы программа засчитала попадание в список или чакру. Если в допуск попадает несколько записей, выбирается ближайшая. Помните: шаг сетки FFT при 4096 — около 11.7 Гц, при 8192 — около 5.9 Гц (для 48 кГц).',
         rec: 'Рекомендуется: ±5 Гц. Ставьте ±1–3 Гц для точной настройки; ±10 Гц — если чаша «плавает» или есть фон.'
     },
     fft: {
         title: 'Разрешение FFT',
-        body: 'Детализация частотной сетки анализатора. Большее значение точнее разделяет соседние частоты, но сильнее грузит процессор.',
-        rec: 'Рекомендуется: 4096 для телефонов и быстрой реакции; 8192 — если нужно разделить близкие обертоны.'
+        body: 'Размер окна анализа. Чем больше, тем мельче шаг частотной сетки (при 48 кГц: 4096 ≈ 11.7 Гц, 8192 ≈ 5.9 Гц, 16384 ≈ 2.9 Гц) и тем точнее разделяются близкие обертоны. Смена применяется сразу, без перезапуска.',
+        rec: 'Рекомендуется: 8192 (по умолчанию) — баланс точности и нагрузки. 4096 — для старых телефонов; 16384 — для тонкой настройки.'
     },
     range: {
         title: 'Диапазон спектра',
-        body: 'Верхний предел частот, который анализирует микрофон. Ограничение убирает лишний высокочастотный шум.',
-        rec: 'Рекомендуется: До 5 000 Гц для основных тонов чаш; До 10 000–18 000 Гц — для звонких высоких обертонов.'
+        body: 'Верхний предел частот, который анализирует микрофон. Частоты выше него не ищутся и не учитываются в совпадениях.',
+        rec: 'Рекомендуется: до 5 000 Гц для основных тонов чаш; до 10 000–18 000 Гц — для звонких высоких обертонов.'
     },
     scanDatabase: {
         title: 'Поиск по встроенному списку',
         body: 'Включает сверку звука со встроенным справочником благоприятных частот для формирования карточки «Топ-5 из списка».',
-        rec: 'Рекомендуется: Включено. Выключите, если хотите видеть в рейтинге только частоты из 7 чакр.'
+        rec: 'Рекомендуется: включено. Выключите, если хотите видеть в рейтинге только частоты из 7 чакр.'
     },
     scanChakras: {
         title: 'Поиск 7 чакр',
-        body: 'Добавляет частоты 7 чакр (396, 417, 528, 639, 741, 852, 963 Гц) в проверку для списка совпадений и журнала.',
-        rec: 'Рекомендуется: Включено для сессий с чакровыми чашами.'
+        body: 'Добавляет частоты 7 чакр (396, 417, 528, 639, 741, 852, 963 Гц) в проверку для списка совпадений и журнала. Частоты, совпадающие со списком, объединяются.',
+        rec: 'Рекомендуется: включено для сессий с чакровыми чашами.'
     },
     glowChakras: {
         title: 'Подсветка чакр',
-        body: 'Управляет визуальным свечением кружков чакр на главном экране и в полноэкранном режиме «7 чакр».',
-        rec: 'Рекомендуется: Включено. Отключайте только для экономии батареи или теста списков.'
+        body: 'Управляет визуальным свечением кружков чакр на главном экране и в полноэкранном режиме «7 чакр». Работает напрямую по пикам спектра и не зависит от поиска по списку.',
+        rec: 'Рекомендуется: включено. Отключайте для экономии батареи или теста списков.'
+    },
+    vizMode: {
+        title: 'Режим визуализации',
+        body: 'Что показывать на главной карточке слева: светящиеся 7 чакр или узоры по звуку (как на cymavis.com). В режиме узоров частицы «песка» под действием звука собираются на узловых линиях фигуры: Хладни, сетка, полярный, гармоника, звезда, спираль, гексагон, Вороной или Лиссажу. Узор строится по доминирующей частоте, которую определяет анализатор (20–5 000 Гц, выше 5 кГц — крайние верхние моды). Поиск частот, журнал и рейтинги работают в обоих режимах одинаково.',
+        rec: 'Чакры — для работы с чакровыми чашами; узоры по звуку — для наглядной визуализации частоты. Кнопка «✦ Узоры по звуку» на карточке переключает режим в один клик.'
+    },
+    vizPattern: {
+        title: 'Узор визуализации',
+        body: 'Девять вариантов отображения, как на cymavis.com: Хладни — фигуры на квадратной пластине; Сетка — квадратные ячейки; Полярный — моды круглой мембраны (функции Бесселя); Гармоника — сумма трёх гармоник; Звезда — лепестки на круглой мембране; Спираль — закрученные рукава; Гексагон — шестиугольная пластина; Вороной — кольцевые ячейки; Лиссажу — фигуры Лиссажу. Для каждого узора форма «песочницы» (квадрат, круг или гексагон) меняется автоматически, а рисунок зависит от частоты звука.',
+        rec: 'Начните с «Хладни» — это классические фигуры; «Полярный», «Звезда» и «Спираль» эффектно смотрятся на круглых чашах, «Вороной» и «Гармоника» — на низких тонах. Узор можно переключить и прямо на карточке — в бейдже с названием фигуры (▾).'
+    },
+    chladniPalette: {
+        title: 'Цвет узора',
+        body: 'Палитра свечения частиц (12 вариантов, как на cymavis): «Радуга» — вращающийся конический градиент; «Спектр», «Синий / оранжевый», «Веер», «Комета» — конические; «Волны» — пульсирующие кольца; «Неон · циан», «Золото», «Огонь», «Земля», «Закат · розовый» — радиальные градиенты; «Белый лёд» — ровный светлый цвет.',
+        rec: 'Радуга — самый наглядный вариант; на слабых устройствах выбор цвета почти не влияет на скорость.'
     }
 };
 
+// ===================== БАЗА ЧАСТОТ =====================
 const FREQ_DATABASE = {
     0.1: "Сверхглубокий дельта-ритм, способствует восстановлению на клеточном уровне и глубокому исцелению.",
     0.2: "Ультраглубокий дельта-ритм, восстановление на молекулярном уровне.",
@@ -1087,7 +1532,7 @@ const FREQ_DATABASE = {
     1046.5: "Музыкальный ориентир: нота До6 (C6, третья октава).",
     1074: "Очищение от негативных энергий.",
     1111: "Пробуждение высшего 'Я', синхронизация с Вселенной.",
-    1112: "Активация квантового сознания, усиление связи с многмерностью.",
+    1112: "Активация квантового сознания, усиление связи с многомерностью.",
     1152: "Стимуляция ментальной ясности, усиление аналитического мышления.",
     1180: "Ясность мышления и концентрация.",
     1212: "Активация высших вибраций, синхронизация с многомерным сознанием.",
@@ -1193,7 +1638,12 @@ const FREQ_DATABASE = {
     108000: "Космическая гармония, усиление связи с универсальной энергией.",
     144000: "Активация высшего потенциала, пробуждение квантового сознания."
 };
-const TARGET_FREQUENCIES = Object.keys(FREQ_DATABASE).map(Number).sort((a, b) => a - b);
+
+// Диапазон, который реально может измерить микрофон (слышимый и достижимый для БПФ)
+const TARGET_FREQUENCIES = Object.keys(FREQ_DATABASE)
+    .map(Number)
+    .filter(f => f >= 25 && f <= 20000)
+    .sort((a, b) => a - b);
 
 const CHAKRAS = [
     { id: 7, name: 'Сахасрара', freq: 963, color: '#b66cff' },
@@ -1205,89 +1655,159 @@ const CHAKRAS = [
     { id: 1, name: 'Муладхара', freq: 396, color: '#ff5d78' }
 ];
 
+// ===================== УТИЛИТЫ =====================
 const $ = id => document.getElementById(id);
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+
 const fmtDuration = v => {
     if (!Number.isFinite(v) || v <= 0) return '0.0 с';
     if (v < 60) return v.toFixed(1) + ' с';
     const m = Math.floor(v / 60), s = Math.floor(v % 60);
     return `${m}м ${s}с`;
 };
+
+const NOTE_NAMES = ['До', 'До#', 'Ре', 'Ре#', 'Ми', 'Фа', 'Фа#', 'Соль', 'Соль#', 'Ля', 'Ля#', 'Си'];
 function freqToNote(f) {
-    if (f < 25) return '—';
-    const n = ["До","До#","Ре","Ре#","Ми","Фа","Фа#","Соль","Соль#","Ля","Ля#","Си"];
-    const s = 12 * Math.log2(f / 440) + 69;
-    const o = Math.floor(Math.round(s) / 12) - 1;
-    return n[((Math.round(s) % 12) + 12) % 12] + o;
+    if (!Number.isFinite(f) || f < 25) return '—';
+    const midi = Math.round(69 + 12 * Math.log2(f / 440));
+    const octave = Math.floor(midi / 12) - 1;
+    return NOTE_NAMES[((midi % 12) + 12) % 12] + octave;
 }
+
 function getColorHybrid(f, base = 440) {
-    if (f <= 0) return '#8b7cff';
+    if (!(f > 0)) return '#8b7cff';
     const hs = 12 * Math.log2(f / base);
     const hue = (((Math.round(hs) % 12) + 12) % 12) * 30;
     return `hsl(${hue}, 82%, 65%)`;
 }
 
-// ========== СПРАВКА ПО ПАРАМЕТРАМ ==========
-let activeHelpKey = null;
-function openParamHelp(key, triggerBtn) {
-    const info = PARAM_HELP[key];
-    if (!info) return;
-    if (activeHelpKey === key && $('paramHelpCard').classList.contains('show')) {
-        closeParamHelp();
-        return;
-    }
-    activeHelpKey = key;
-    document.querySelectorAll('.help-btn').forEach(btn => btn.classList.remove('active'));
-    if (triggerBtn) triggerBtn.classList.add('active');
-    $('paramHelpTitle').textContent = info.title;
-    $('paramHelpBody').textContent = info.body;
-    $('paramHelpRec').textContent = info.rec;
-    const card = $('paramHelpCard');
-    card.classList.add('show');
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-function closeParamHelp() {
-    activeHelpKey = null;
-    $('paramHelpCard').classList.remove('show');
-    document.querySelectorAll('.help-btn').forEach(btn => btn.classList.remove('active'));
+// Уровень пика в дБ (шкала getFloatFrequencyData) → 0…100 %: −90 дБ = 0 %, −10 дБ = 100 %
+function dbToPercent(db) {
+    if (!Number.isFinite(db)) return 0;
+    return Math.round(clamp((db + 90) / 0.8, 0, 100));
 }
 
-// ========== НАСТРОЙКИ И ПЛАВНОСТЬ ==========
-const DEFAULT_DISPLAY_SETTINGS = {
+// Медиана значений buf[0..len-1] (буфер сортируется на месте)
+function medianOf(buf, len) {
+    if (len <= 0) return -140;
+    const view = buf.subarray(0, len);
+    view.sort();
+    const mid = len >> 1;
+    return (len % 2) ? view[mid] : (view[mid - 1] + view[mid]) / 2;
+}
+
+// ===================== НАСТРОЙКИ (сохраняются все, с валидацией) =====================
+const SETTINGS_KEY = 'frequencyStudioSettingsV2';
+const LEGACY_SETTINGS_KEY = 'frequencyStudioDisplaySettings';
+
+const DEFAULT_SETTINGS = {
     chakraColRatio: 56,
     freqSmoothMs: 180,
     freqDelayMs: 130,
     chakraDelayMs: 0,
-    chakraHoldMs: 500
+    chakraHoldMs: 500,
+    tolerance: 5,
+    fftSize: 8192,
+    rangeHz: 5000,
+    scanDatabase: true,
+    scanChakras: true,
+    glowChakras: true,
+    vizMode: 'chakras',
+    vizPattern: 'chladni',
+    chladniPalette: 'rainbow'
 };
-let displaySettings = { ...DEFAULT_DISPLAY_SETTINGS };
-try {
-    const saved = JSON.parse(localStorage.getItem('frequencyStudioDisplaySettings') || '{}');
-    displaySettings = { ...DEFAULT_DISPLAY_SETTINGS, ...saved };
-} catch {}
-function saveDisplaySettings() {
-    localStorage.setItem('frequencyStudioDisplaySettings', JSON.stringify(displaySettings));
+const SETTINGS_LIMITS = {
+    chakraColRatio: [20, 85],
+    freqSmoothMs: [0, 500],
+    freqDelayMs: [0, 1000],
+    chakraDelayMs: [0, 1500],
+    chakraHoldMs: [0, 2000]
+};
+const SETTINGS_ALLOWED = {
+    tolerance: [1, 3, 5, 10, 20],
+    fftSize: [4096, 8192, 16384],
+    rangeHz: [2000, 5000, 10000, 18000]
+};
+
+function sanitizeSettings(raw) {
+    const out = { ...DEFAULT_SETTINGS };
+    if (!raw || typeof raw !== 'object') return out;
+    for (const key of Object.keys(SETTINGS_LIMITS)) {
+        const val = Number(raw[key]);
+        if (Number.isFinite(val)) out[key] = clamp(val, SETTINGS_LIMITS[key][0], SETTINGS_LIMITS[key][1]);
+    }
+    for (const key of Object.keys(SETTINGS_ALLOWED)) {
+        const val = Number(raw[key]);
+        if (SETTINGS_ALLOWED[key].includes(val)) out[key] = val;
+    }
+    for (const key of ['scanDatabase', 'scanChakras', 'glowChakras']) {
+        if (typeof raw[key] === 'boolean') out[key] = raw[key];
+    }
+    if (['chakras', 'chladni'].includes(raw.vizMode)) out.vizMode = raw.vizMode;
+    if (['chladni', 'grid', 'polar', 'harmonic', 'star', 'spiral', 'hexagonal', 'voronoi', 'lissajous'].includes(raw.vizPattern)) out.vizPattern = raw.vizPattern;
+    if (['rainbow', 'cyan', 'gold', 'fire', 'earth', 'white', 'fade', 'spread', 'split', 'fan', 'ripples', 'comet'].includes(raw.chladniPalette)) out.chladniPalette = raw.chladniPalette;
+    return out;
 }
+
+function loadSettings() {
+    try {
+        const stored = localStorage.getItem(SETTINGS_KEY);
+        if (stored) return sanitizeSettings(JSON.parse(stored));
+        const legacy = localStorage.getItem(LEGACY_SETTINGS_KEY);
+        if (legacy) return sanitizeSettings(JSON.parse(legacy));
+    } catch (err) {
+        console.warn('Не удалось прочитать настройки:', err);
+    }
+    return { ...DEFAULT_SETTINGS };
+}
+
+let settings = loadSettings();
+let targetsDirty = true;
+let targetsCache = [];
+
+function saveSettings() {
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (err) {
+        console.warn('Не удалось сохранить настройки:', err);
+    }
+}
+
 function syncSettingsUI() {
-    const ratio = Math.min(85, Math.max(20, Number(displaySettings.chakraColRatio) || 56));
-    document.documentElement.style.setProperty('--chakra-col', `${ratio}%`);
-    $('chakraColRatioSlider').value = ratio;
-    $('chakraColRatioValue').textContent = `${ratio}%`;
+    document.documentElement.style.setProperty('--chakra-col', `${settings.chakraColRatio}%`);
 
-    $('freqSmoothSlider').value = displaySettings.freqSmoothMs;
-    $('freqSmoothValue').textContent = displaySettings.freqSmoothMs;
-    $('freqDelaySlider').value = displaySettings.freqDelayMs;
-    $('freqDelayValue').textContent = displaySettings.freqDelayMs;
-    $('chakraDelaySlider').value = displaySettings.chakraDelayMs;
-    $('chakraDelayValue').textContent = displaySettings.chakraDelayMs;
-    $('chakraHoldSlider').value = displaySettings.chakraHoldMs;
-    $('chakraHoldValue').textContent = displaySettings.chakraHoldMs;
-}
-function resetDisplaySettingsToDefault() {
-    displaySettings = { ...DEFAULT_DISPLAY_SETTINGS };
-    localStorage.removeItem('frequencyStudioDisplaySettings');
-    syncSettingsUI();
+    $('chakraColRatioSlider').value = settings.chakraColRatio;
+    $('chakraColRatioValue').textContent = `${settings.chakraColRatio}%`;
+    $('freqSmoothSlider').value = settings.freqSmoothMs;
+    $('freqSmoothValue').textContent = settings.freqSmoothMs;
+    $('freqDelaySlider').value = settings.freqDelayMs;
+    $('freqDelayValue').textContent = settings.freqDelayMs;
+    $('chakraDelaySlider').value = settings.chakraDelayMs;
+    $('chakraDelayValue').textContent = settings.chakraDelayMs;
+    $('chakraHoldSlider').value = settings.chakraHoldMs;
+    $('chakraHoldValue').textContent = settings.chakraHoldMs;
+
+    $('bowlTolerance').value = String(settings.tolerance);
+    $('bowlFFT').value = String(settings.fftSize);
+    $('bowlRange').value = String(settings.rangeHz);
+    $('scanDatabase').checked = settings.scanDatabase;
+    $('scanChakras').checked = settings.scanChakras;
+    $('glowChakras').checked = settings.glowChakras;
+    $('vizMode').value = settings.vizMode;
+    $('chladniPalette').value = settings.chladniPalette;
+    if (typeof syncVizPatternUI === 'function') syncVizPatternUI();
 }
 
+// Применяет FFT к работающему анализатору «на лету»
+function applyAnalyserSettings() {
+    if (analyser && analyser.fftSize !== settings.fftSize) {
+        try { analyser.fftSize = settings.fftSize; } catch (err) { console.warn(err); }
+    }
+    ensureBuffers();
+}
+
+// ===================== ПЛАВНОСТЬ ПОКАЗАНИЙ ЧАСТОТЫ =====================
 const DISPLAY_DEADBAND = 0.008;
 let displayFreq = 0, displayTarget = 0, animStartFreq = 0, animStartTime = 0, isAnimating = false;
 let candidateFreq = 0, candidateStartTime = 0;
@@ -1311,8 +1831,8 @@ function resetDisplaySmoothing() {
 }
 
 function updateDisplayedReadout(dominant, nowMs) {
-    const smoothMs = Math.max(0, Number(displaySettings.freqSmoothMs) || 0);
-    const delayMs = Math.max(0, Number(displaySettings.freqDelayMs) || 0);
+    const smoothMs = Math.max(0, Number(settings.freqSmoothMs) || 0);
+    const delayMs = Math.max(0, Number(settings.freqDelayMs) || 0);
     const rawFreq = dominant ? dominant.freq : 0;
 
     if (rawFreq <= 0) {
@@ -1347,9 +1867,6 @@ function updateDisplayedReadout(dominant, nowMs) {
                 isAnimating = false;
             }
         }
-    } else if (displayTarget === 0 && displayFreq > 0.5) {
-        displayFreq *= 0.85;
-        if (displayFreq < 0.5) displayFreq = 0;
     } else {
         displayFreq = displayTarget;
     }
@@ -1357,31 +1874,37 @@ function updateDisplayedReadout(dominant, nowMs) {
     const shown = displayFreq > 0.5 ? Math.round(displayFreq * 10) / 10 : 0;
     if (shown > 0) {
         const text = shown.toFixed(1) + ' Гц';
-        $('mobileLiveFreq').textContent = text;
-        $('chakraOnlyFreq').textContent = text;
-        const lvl = dominant ? Math.round(dominant.level / 255 * 100) : 0;
-        $('mobileLiveLabel').textContent = `Нота: ${freqToNote(shown)} · уровень ${lvl}%`;
-        $('mobileLiveState').textContent = 'СИГНАЛ';
+        setText($('mobileLiveFreq'), text);
+        setText($('chakraOnlyFreq'), text);
+        const lvl = dominant ? dominant.level : 0;
+        setText($('mobileLiveLabel'), `Нота: ${freqToNote(shown)} · уровень ${lvl}%`);
+        setText($('mobileLiveState'), 'СИГНАЛ');
     } else {
-        $('mobileLiveFreq').textContent = '— — —';
-        $('chakraOnlyFreq').textContent = '— — —';
-        $('mobileLiveLabel').textContent = 'Сигнал не обнаружен';
-        $('mobileLiveState').textContent = 'ПОИСК';
+        setText($('mobileLiveFreq'), '— — —');
+        setText($('chakraOnlyFreq'), '— — —');
+        setText($('mobileLiveLabel'), 'Сигнал не обнаружен');
+        setText($('mobileLiveState'), 'ПОИСК');
     }
     return shown;
 }
 
-// ========== СОСТОЯНИЕ ==========
-let isRunning = false, hasStartedSession = false;
-let audioCtx = null, mediaStream = null, source = null, analyser = null;
-let rafId = null, lastFrameTime = 0, elapsedMs = 0, runStartMs = 0;
-let rawFrequencyDurations = {};
-let targetFrequencyDurations = {};
+// ===================== СОСТОЯНИЕ =====================
+let isRunning = false;   // идёт ли обработка сигнала
+let micActive = false;   // захвачен ли микрофон (поток жив)
+let isStarting = false;  // защита от двойного запуска
+let paused = false;      // сессия на паузе: микрофон отпущен, «Продолжить»/«СТАРТ» вернут её с того же места
+let audioCtx = null, mediaStream = null, source = null, analyser = null, zeroGain = null;
+let rafId = null, elapsedMs = 0, runStartMs = 0;
+let wakeLock = null;
+
+let rawBuckets = {};                  // округлённая частота → { duration, freqSum }
+let targetFrequencyDurations = {};    // частота цели → секунды
 let chakraStabilizers = Object.fromEntries(
     CHAKRAS.map(c => [c.id, { hitStart: 0, lastHit: 0, active: false }])
 );
 let log = [], loggedKeys = new Set();
 
+// ===================== ПОДСКАЗКИ =====================
 function hideTooltip() {
     const tip = $('freqTooltip');
     tip.style.display = 'none';
@@ -1398,60 +1921,70 @@ function showTooltip(text, x, y, source = 'generic') {
     tip.textContent = text;
     tip.dataset.source = source;
     tip.style.display = 'block';
-    tip.style.left = Math.min(Math.max(10, x + 12), window.innerWidth - 270) + 'px';
-    tip.style.top = Math.max(10, y - 42) + 'px';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const left = clamp(x + 12, 8, Math.max(8, vw - w - 8));
+    let top = y - h - 12;
+    if (top < 8) top = Math.min(y + 16, Math.max(8, vh - h - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
     clearTimeout(showTooltip._t);
-    showTooltip._t = setTimeout(hideTooltip, 3500);
+    showTooltip._t = setTimeout(hideTooltip, 5000);
 }
 
 $('freqTooltip').addEventListener('click', e => e.stopPropagation());
-document.addEventListener('click', () => {
-    const tip = $('freqTooltip');
-    if (tip.style.display === 'block' && tip.dataset.source === 'chakra') {
-        hideTooltip();
-    }
-});
+document.addEventListener('click', hideTooltip);
 
-function renderChakraNodes(containerId, prefix) {
+// ===================== ЧАКРЫ =====================
+const chakraEls = { main: {}, full: {} };
+
+function renderChakraNodes(containerId, prefix, store) {
     const el = $(containerId);
     const nodesHtml = CHAKRAS.map(c =>
-        `<div class="chakra-node" id="${prefix}${c.id}" style="--chakra:${c.color}" title="${c.name} · ${c.freq} Гц"></div>`
+        `<button type="button" class="chakra-node" id="${prefix}${c.id}" style="--chakra:${c.color}" aria-label="${c.name}, ${c.freq} герц" aria-pressed="false"></button>`
     ).join('');
-    if (containerId === 'chakraColumn') {
-        const btn = el.querySelector('#chakraCardFullscreenBtn');
-        el.innerHTML = '';
-        if (btn) el.appendChild(btn);
-        el.insertAdjacentHTML('beforeend', nodesHtml);
-    } else {
-        el.innerHTML = nodesHtml;
-    }
+    // Удаляем только старые узлы чакр — кнопки, панель Хладни и оверлеи остаются на месте
+    el.querySelectorAll('.chakra-node').forEach(node => node.remove());
+    el.insertAdjacentHTML('beforeend', nodesHtml);
     el.querySelectorAll('.chakra-node').forEach((node, idx) => {
         const c = CHAKRAS[idx];
+        store[c.id] = node;
         node.addEventListener('click', e => {
             e.stopPropagation();
-            showTooltip(`${c.name} · ${c.freq} Гц`, e.clientX, e.clientY, 'chakra');
+            showTooltip(`${c.name} · ${c.freq} Гц · ${freqToNote(c.freq)}`, e.clientX, e.clientY, 'chakra');
         });
     });
 }
-renderChakraNodes('chakraColumn', 'chakraNode');
-renderChakraNodes('chakraOnlyColumn', 'chakraOnlyNode');
 
-function resetChakraStabilizers() {
-    for (const c of CHAKRAS) {
-        chakraStabilizers[c.id] = { hitStart: 0, lastHit: 0, active: false };
-        $('chakraNode' + c.id).classList.remove('active');
-        $('chakraOnlyNode' + c.id).classList.remove('active');
+function setChakraActive(id, active) {
+    const pressed = active ? 'true' : 'false';
+    for (const node of [chakraEls.main[id], chakraEls.full[id]]) {
+        if (!node) continue;
+        if (node.classList.contains('active') !== active) {
+            node.classList.toggle('active', active);
+            node.setAttribute('aria-pressed', pressed);
+        }
     }
 }
 
-function updateChakraGlow(foundList, tol, nowMs) {
-    const glowEnabled = $('glowChakras').checked;
-    const delayMs = Math.max(0, Number(displaySettings.chakraDelayMs) || 0);
-    const holdMs = Math.max(0, Number(displaySettings.chakraHoldMs) || 0);
+function clearChakraGlow() {
+    for (const c of CHAKRAS) {
+        chakraStabilizers[c.id] = { hitStart: 0, lastHit: 0, active: false };
+        setChakraActive(c.id, false);
+    }
+}
+
+// Подсветка считается напрямую по пикам спектра и не зависит от «Поиска по списку/чакрам»
+function updateChakraGlow(peaks, tol, nowMs) {
+    const glowEnabled = settings.glowChakras;
+    const delayMs = Math.max(0, Number(settings.chakraDelayMs) || 0);
+    const holdMs = Math.max(0, Number(settings.chakraHoldMs) || 0);
 
     for (const c of CHAKRAS) {
         const st = chakraStabilizers[c.id];
-        const matched = glowEnabled && foundList.some(x => Math.abs(x.freq - c.freq) <= tol);
+        const matched = glowEnabled && peaks.some(p => Math.abs(p.freq - c.freq) <= tol);
 
         if (matched) {
             if (!st.hitStart) st.hitStart = nowMs;
@@ -1461,117 +1994,216 @@ function updateChakraGlow(foundList, tol, nowMs) {
             st.hitStart = 0;
             if (!glowEnabled || (nowMs - st.lastHit >= holdMs)) st.active = false;
         }
-        $('chakraNode' + c.id).classList.toggle('active', st.active);
-        $('chakraOnlyNode' + c.id).classList.toggle('active', st.active);
+        setChakraActive(c.id, st.active);
     }
 }
 
-function getActiveTargets() {
-    const list = [];
-    if ($('scanDatabase').checked) {
+// ===================== ЦЕЛИ ПОИСКА =====================
+// Частоты, совпадающие в списке и среди чакр, объединяются в одну цель с несколькими метками
+function buildTargets() {
+    const byFreq = new Map();
+    if (settings.scanDatabase) {
         for (const f of TARGET_FREQUENCIES) {
-            if (f >= 25 && f <= 20000) list.push({ freq: f, label: `${f} Гц`, kind: 'Список', color: '#ffd36a' });
+            if (f > settings.rangeHz) continue;
+            byFreq.set(f, { freq: f, label: `${f} Гц`, kinds: ['Список'] });
         }
     }
-    if ($('scanChakras').checked) {
-        for (const c of CHAKRAS) list.push({ freq: c.freq, label: `${c.freq} Гц`, kind: 'Чакра', color: c.color });
+    if (settings.scanChakras) {
+        for (const c of CHAKRAS) {
+            if (c.freq > settings.rangeHz) continue;
+            const existing = byFreq.get(c.freq);
+            if (existing) existing.kinds.push('Чакра');
+            else byFreq.set(c.freq, { freq: c.freq, label: `${c.freq} Гц`, kinds: ['Чакра'] });
+        }
     }
-    return list;
+    return [...byFreq.values()].sort((a, b) => a.freq - b.freq);
+}
+
+function getTargets() {
+    if (targetsDirty) {
+        targetsCache = buildTargets();
+        targetsDirty = false;
+    }
+    return targetsCache;
+}
+
+// ===================== АНАЛИЗ СПЕКТРА =====================
+let freqDb = null;        // Float32Array(frequencyBinCount) — уровни в дБ
+let noiseScratch = null;  // буфер для медианы
+let hzPerBin = 0;
+
+function ensureBuffers() {
+    if (!analyser || !audioCtx) return;
+    const n = analyser.frequencyBinCount;
+    if (!freqDb || freqDb.length !== n) freqDb = new Float32Array(n);
+    if (!noiseScratch || noiseScratch.length !== n) noiseScratch = new Float32Array(n);
+    hzPerBin = audioCtx.sampleRate / analyser.fftSize;
 }
 
 function getPeaks() {
-    if (!analyser || !audioCtx) return [];
+    if (!analyser || !audioCtx || !freqDb) return [];
     const n = analyser.frequencyBinCount;
-    const arr = new Uint8Array(n);
-    analyser.getByteFrequencyData(arr);
-    const hzPerBin = audioCtx.sampleRate / analyser.fftSize;
-    const maxHz = Number($('bowlRange').value) || 5000;
+    analyser.getFloatFrequencyData(freqDb);
+
+    const maxHz = Math.min(settings.rangeHz, audioCtx.sampleRate / 2 - hzPerBin);
     const limit = Math.min(n - 2, Math.floor(maxHz / hzPerBin));
-    let floor = 0, count = 0;
-    for (let i = 2; i < limit; i++) { floor += arr[i]; count++; }
-    floor /= Math.max(1, count);
-    const threshold = Math.max(18, floor * 1.7);
+    if (limit < 8) return [];
+
+    // Адаптивный шумовой порог: медиана спектра в диапазоне (устойчива к отдельным пикам)
+    let m = 0;
+    for (let i = 2; i < limit; i += 2) {
+        const v = freqDb[i];
+        noiseScratch[m++] = Number.isFinite(v) ? v : -140;
+    }
+    const noiseFloorDb = medianOf(noiseScratch, m);
+    const thresholdDb = Math.max(noiseFloorDb + 12, -88);
+
     const out = [];
     for (let i = 2; i < limit; i++) {
-        const v = arr[i];
-        if (v >= threshold && v >= arr[i - 1] && v > arr[i + 1]) {
-            const l = arr[i - 1], r = arr[i + 1], den = l - 2 * v + r;
-            const delta = den ? Math.max(-0.5, Math.min(0.5, 0.5 * (l - r) / den)) : 0;
-            const f = (i + delta) * hzPerBin;
-            if (f >= 25) out.push({ freq: f, level: v });
-        }
+        const v = freqDb[i];
+        if (!(v >= thresholdDb)) continue;
+        const l = freqDb[i - 1], r = freqDb[i + 1];
+        if (!(v >= l && v > r)) continue;          // локальный максимум
+        if (v - Math.min(l, r) < 1) continue;      // выраженный пик, а не рябь
+        const den = l - 2 * v + r;
+        let delta = den ? 0.5 * (l - r) / den : 0;
+        delta = clamp(delta, -0.5, 0.5);
+        const f = (i + delta) * hzPerBin;
+        if (f < 25) continue;
+        out.push({ freq: f, db: v, level: dbToPercent(v) });
     }
-    return out.sort((a, b) => b.level - a.level).slice(0, 10).sort((a, b) => a.freq - b.freq);
+    out.sort((a, b) => b.db - a.db);
+    return out.slice(0, 12);
 }
 
-function updateDurationDashboard() {
-    const renderList = (elId, entries, emptyText, isTarget) => {
-        const el = $(elId);
-        if (!entries.length) { el.innerHTML = `<small>${emptyText}</small>`; return; }
-        const maxDur = Math.max(...entries.map(x => x.duration), 0.1);
-        el.innerHTML = entries.slice(0, 5).map((x, i) => {
-            const pct = Math.min(100, (x.duration / maxDur) * 100);
-            const color = isTarget ? '#ffd36a' : getColorHybrid(x.freq);
-            return `<div class="rank-row"${isTarget ? ` data-tip-freq="${x.freq}"` : ''}>
-                <span class="rank-no">${i + 1}</span>
-                <b>${x.freq.toFixed(1)} <small>Гц</small></b>
-                <span class="rank-time">${fmtDuration(x.duration)}</span>
-                <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%;background:${color}"></div></div>
-            </div>`;
-        }).join('');
-        if (isTarget) {
-            el.querySelectorAll('[data-tip-freq]').forEach(row => {
-                row.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const f = Number(row.dataset.tipFreq);
-                    const desc = FREQ_DATABASE[f] || 'Измеренная частота без описания в списке.';
-                    showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, e.clientX, e.clientY, 'list');
-                });
-            });
-        }
+// ===================== ТОП-5 =====================
+function renderList(elId, entries, emptyText, isTarget) {
+    const el = $(elId);
+    if (!entries.length) {
+        el.innerHTML = `<small>${emptyText}</small>`;
+        return;
+    }
+    const top = entries.slice(0, 5);
+    const maxDur = Math.max(...top.map(x => x.duration), 0.1);
+    el.innerHTML = top.map((x, i) => {
+        const pct = Math.min(100, (x.duration / maxDur) * 100);
+        const color = isTarget ? '#ffd36a' : getColorHybrid(x.freq);
+        const tipAttrs = isTarget ? ` data-tip-freq="${x.freq}" role="button" tabindex="0" aria-label="Описание частоты ${x.freq} герц"` : '';
+        return `<div class="rank-row"${tipAttrs}>
+            <span class="rank-no">${i + 1}</span>
+            <b>${x.freq.toFixed(1)} <small>Гц</small></b>
+            <span class="rank-time">${fmtDuration(x.duration)}</span>
+            <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        </div>`;
+    }).join('');
+}
+
+let lastDashboardSignature = '';
+
+function buildRankingData() {
+    const all = Object.entries(rawBuckets)
+        .map(([f, b]) => ({ freq: b.duration > 0 ? b.freqSum / b.duration : Number(f), duration: b.duration }))
+        .filter(x => x.duration >= 0.05)
+        .sort((a, b) => b.duration - a.duration);
+
+    const fav = Object.entries(targetFrequencyDurations)
+        .map(([f, d]) => ({ freq: Number(f), duration: Number(d) || 0 }))
+        .filter(x => x.duration >= 0.05)
+        .sort((a, b) => b.duration - a.duration);
+
+    return { all, fav };
+}
+
+function updateDurationDashboard(force = false) {
+    const { all, fav } = buildRankingData();
+    const signature = JSON.stringify([
+        all.slice(0, 5).map(x => [x.freq.toFixed(2), x.duration.toFixed(2)]),
+        fav.slice(0, 5).map(x => [x.freq, x.duration.toFixed(2)])
+    ]);
+    if (!force && signature === lastDashboardSignature) return;
+    lastDashboardSignature = signature;
+
+    const noSearch = getTargets().length === 0;
+    renderList('allDurationRanking', all, noSearch ? 'Поиск выключен в настройках' : 'Пока нет измерений', false);
+    renderList('favorableDurationRanking', fav, noSearch ? 'Поиск выключен в настройках' : 'Частоты из списка не найдены', true);
+}
+
+// Делегированные обработчики — не теряются при перерисовке списка
+function bindRankingTooltips(elId) {
+    const el = $(elId);
+    const open = (row, x, y) => {
+        const f = Number(row.dataset.tipFreq);
+        const desc = FREQ_DATABASE[f] || 'Измеренная частота без описания в списке.';
+        showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, x, y, 'list');
     };
-
-    const allRows = Object.entries(rawFrequencyDurations)
-        .map(([f, d]) => ({ freq: Number(f), duration: Number(d) || 0 }))
-        .filter(x => x.duration >= 0.05)
-        .sort((a, b) => b.duration - a.duration);
-
-    const favRows = Object.entries(targetFrequencyDurations)
-        .map(([f, d]) => ({ freq: Number(f), duration: Number(d) || 0 }))
-        .filter(x => x.duration >= 0.05)
-        .sort((a, b) => b.duration - a.duration);
-
-    renderList('allDurationRanking', allRows, 'Пока нет измерений', false);
-    renderList('favorableDurationRanking', favRows, 'Частоты из списка не найдены', true);
+    el.addEventListener('click', e => {
+        const row = e.target.closest('[data-tip-freq]');
+        if (!row) return;
+        e.stopPropagation();
+        open(row, e.clientX, e.clientY);
+    });
+    el.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const row = e.target.closest('[data-tip-freq]');
+        if (!row) return;
+        e.preventDefault();
+        const r = row.getBoundingClientRect();
+        open(row, r.left + r.width / 2, r.bottom);
+    });
 }
 
-function updateTimer() {
-    const totalSec = Math.floor((elapsedMs + (isRunning ? Date.now() - runStartMs : 0)) / 1000);
+// ===================== ВРЕМЯ СЕССИИ =====================
+let lastTimerSecond = -1;
+
+function currentElapsedMs() {
+    return elapsedMs + (isRunning ? performance.now() - runStartMs : 0);
+}
+
+function updateTimer(force = false) {
+    const totalSec = Math.floor(currentElapsedMs() / 1000);
+    if (!force && totalSec === lastTimerSecond) return;
+    lastTimerSecond = totalSec;
     const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
     const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
     const s = String(totalSec % 60).padStart(2, '0');
-    $('timer').textContent = `${h}:${m}:${s}`;
+    setText($('timer'), `${h}:${m}:${s}`);
 }
 
-function loop() {
-    if (!isRunning || !analyser || !audioCtx) return;
-    const now = performance.now();
-    const dt = lastFrameTime ? Math.min(0.25, (now - lastFrameTime) / 1000) : 0.016;
-    lastFrameTime = now;
+function setReadout(stateText, labelText) {
+    setText($('mobileLiveState'), stateText);
+    setText($('mobileLiveLabel'), labelText);
+}
+
+// ===================== ЦИКЛ АНАЛИЗА =====================
+const ANALYZE_INTERVAL_MS = 33;    // ~30 Гц: достаточно для плавных показаний и щадит батарею
+const DASHBOARD_INTERVAL_MS = 250; // 4 Гц — чаще перерисовывать списки нет смысла
+let lastAnalyzeTime = 0, lastDashboardTime = 0;
+
+function analyzeFrame(now, dt) {
+    // Браузер может держать AudioContext «спящим» до первого жеста — тихо будим его
+    if (audioCtx && audioCtx.state === 'suspended') resumeAudioContext();
 
     const peaks = getPeaks();
-    const dominant = [...peaks].sort((a, b) => b.level - a.level)[0];
+    const dominant = peaks[0] || null; // peaks отсортированы по громкости (дБ)
 
     updateDisplayedReadout(dominant, now);
-
-    if (dominant) {
-        const keyAll = Math.round(dominant.freq);
-        rawFrequencyDurations[keyAll] = (rawFrequencyDurations[keyAll] || 0) + dt;
+    updateChladniSignal(dominant, now);
+    if (audioCtx && audioCtx.state !== 'running') {
+        setReadout('АУДИО', 'Нажмите в любом месте, чтобы активировать звук');
     }
 
-    const tol = Number($('bowlTolerance').value) || 5;
-    const targets = getActiveTargets();
-    const uniqueMatches = new Map();
+    if (dominant) {
+        const key = Math.round(dominant.freq);
+        let bucket = rawBuckets[key];
+        if (!bucket) bucket = rawBuckets[key] = { duration: 0, freqSum: 0 };
+        bucket.duration += dt;
+        bucket.freqSum += dominant.freq * dt;
+    }
+
+    const tol = settings.tolerance;
+    const targets = getTargets();
+    const matchedFreqs = new Set();
+    const found = [];
 
     for (const p of peaks) {
         let best = null, bestDist = Infinity;
@@ -1579,113 +2211,1477 @@ function loop() {
             const d = Math.abs(p.freq - t.freq);
             if (d <= tol && d < bestDist) { best = t; bestDist = d; }
         }
-        if (best) {
-            const k = best.kind + ':' + best.freq;
-            if (!uniqueMatches.has(k)) uniqueMatches.set(k, { ...best, peak: p, delta: p.freq - best.freq });
-            targetFrequencyDurations[best.freq] = (targetFrequencyDurations[best.freq] || 0) + dt;
+        if (!best) continue;
+        // Один и тот же пик/цель учитываем один раз за кадр
+        if (!matchedFreqs.has(best.freq)) {
+            matchedFreqs.add(best.freq);
+            found.push({ ...best, peak: p, delta: p.freq - best.freq });
         }
     }
 
-    const foundList = [...uniqueMatches.values()];
-    updateChakraGlow(foundList, tol, now);
+    // Длительность цели прибавляется один раз за кадр (без двойного счёта)
+    for (const f of matchedFreqs) {
+        targetFrequencyDurations[f] = (targetFrequencyDurations[f] || 0) + dt;
+    }
 
-    for (const f of foundList) {
-        const k = f.kind + ':' + f.freq;
-        if (!loggedKeys.has(k)) {
+    updateChakraGlow(peaks, tol, now);
+
+    for (const f of found) {
+        for (const kind of f.kinds) {
+            const k = kind + ':' + f.freq;
+            if (loggedKeys.has(k)) continue;
             loggedKeys.add(k);
-            log.push({ time: new Date().toISOString(), kind: f.kind, label: f.label, target: f.freq, measured: f.peak.freq.toFixed(1), level: f.peak.level });
+            log.push({
+                time: new Date().toISOString(),
+                kind,
+                label: f.label,
+                target: f.freq,
+                measured: f.peak.freq.toFixed(1),
+                level: f.peak.level
+            });
         }
     }
 
-    updateDurationDashboard();
-    updateTimer();
+    if (now - lastDashboardTime >= DASHBOARD_INTERVAL_MS) {
+        lastDashboardTime = now;
+        updateDurationDashboard();
+    }
+}
 
-    $('freqAudioDiagnostic').textContent = `МИКРОФОН активен · список: ${TARGET_FREQUENCIES.length} частот · колонка чакр ${displaySettings.chakraColRatio}%`;
+function loop() {
+    if (!isRunning || !analyser || !audioCtx) return;
+    const now = performance.now();
+    if (now - lastAnalyzeTime >= ANALYZE_INTERVAL_MS) {
+        const dt = lastAnalyzeTime ? Math.min(0.25, (now - lastAnalyzeTime) / 1000) : 0.016;
+        lastAnalyzeTime = now;
+        analyzeFrame(now, dt);
+    }
+    updateTimer();
     rafId = requestAnimationFrame(loop);
 }
 
-// ========== АУДИО УПРАВЛЕНИЕ ==========
-async function initAudioContext() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = Number($('bowlFFT').value) || 4096;
-    analyser.smoothingTimeConstant = 0.25;
+// ===================== АУДИО И СОСТОЯНИЯ =====================
+// Неблокирующая попытка разбудить AudioContext: при автозапуске браузер может
+// ждать жеста пользователя — не зависаем на await resume(), а повторяем попытки.
+function resumeAudioContext() {
+    if (!audioCtx || audioCtx.state === 'running' || audioCtx.state === 'closed') return;
+    try {
+        const p = audioCtx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (err) {}
 }
 
-async function startMic() {
-    stopAll();
+// Первый клик/касание/клавиша гарантированно активируют звук (Safari, Chrome autoplay policy)
+function unlockAudioOnGesture() {
+    resumeAudioContext();
+    if (audioCtx && audioCtx.state === 'running') {
+        window.removeEventListener('pointerdown', unlockAudioOnGesture, true);
+        window.removeEventListener('keydown', unlockAudioOnGesture, true);
+        window.removeEventListener('touchstart', unlockAudioOnGesture, true);
+    }
+}
+window.addEventListener('pointerdown', unlockAudioOnGesture, true);
+window.addEventListener('keydown', unlockAudioOnGesture, true);
+window.addEventListener('touchstart', unlockAudioOnGesture, true);
+
+async function ensureAudioGraph() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('Web Audio API не поддерживается этим браузером');
+    if (!audioCtx) {
+        try { audioCtx = new AC(); }
+        catch (err) { throw new Error('не удалось создать аудиоконтекст: ' + ((err && err.message) || err)); }
+    }
+    if (!analyser) {
+        analyser = audioCtx.createAnalyser();
+        analyser.smoothingTimeConstant = 0.25;
+        // Нулевой усилитель: некоторые версии Safari не обрабатывают AnalyserNode без связи с destination
+        zeroGain = audioCtx.createGain();
+        zeroGain.gain.value = 0;
+        analyser.connect(zeroGain);
+        zeroGain.connect(audioCtx.destination);
+    }
+    if (analyser.fftSize !== settings.fftSize) analyser.fftSize = settings.fftSize;
+    ensureBuffers();
+    resumeAudioContext();
+}
+
+// Понятные сообщения об ошибках доступа к микрофону
+function describeMicError(err) {
+    const name = err && err.name;
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        return 'доступ к микрофону запрещён — разрешите его в адресной строке/настройках сайта и нажмите СТАРТ';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+        return 'микрофон не найден';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+        return 'микрофон занят другим приложением или недоступен';
+    }
+    return (err && err.message) ? err.message : String(err);
+}
+
+async function acquireMic() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        throw new Error(window.isSecureContext === false
+            ? 'микрофон доступен только по HTTPS (или на localhost). Откройте страницу через локальный веб-сервер'
+            : 'браузер не поддерживает доступ к микрофону');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
     try {
-        await initAudioContext();
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        });
-        source = audioCtx.createMediaStreamSource(mediaStream);
+        source = audioCtx.createMediaStreamSource(stream);
         source.connect(analyser);
-        hasStartedSession = true;
-        isRunning = true;
-        runStartMs = Date.now();
-        lastFrameTime = performance.now();
-        $('startBtn').disabled = true;
-        $('pauseBtn').disabled = false;
-        loop();
     } catch (err) {
-        $('freqAudioDiagnostic').textContent = 'Ошибка микрофона: ' + (err.message || err);
+        stream.getTracks().forEach(t => t.stop());
+        throw err;
+    }
+    mediaStream = stream;
+    micActive = true;
+}
+
+function releaseMic() {
+    if (source) { try { source.disconnect(); } catch (err) {} source = null; }
+    if (mediaStream) { try { mediaStream.getTracks().forEach(t => t.stop()); } catch (err) {} mediaStream = null; }
+    micActive = false;
+}
+
+async function acquireWakeLock() {
+    try {
+        if (!('wakeLock' in navigator) || wakeLock) return;
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (err) {
+        wakeLock = null;
     }
 }
 
-function stopAll() {
-    if (isRunning) elapsedMs += Date.now() - runStartMs;
-    isRunning = false;
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    if (source) { try { source.disconnect(); } catch {} source = null; }
-    if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
-    $('startBtn').disabled = false;
-    $('pauseBtn').disabled = true;
-    updateTimer();
+function releaseWakeLock() {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (err) {}
+    wakeLock = null;
 }
 
-async function resetAll() {
-    const shouldRestart = hasStartedSession || isRunning;
-    stopAll();
+function updateButtons() {
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn');
+    startBtn.disabled = isRunning || isStarting;
+    pauseBtn.disabled = isStarting || (!isRunning && !paused);
+    if (isStarting) pauseBtn.textContent = paused ? '… ЗАПУСК' : 'Ⅱ ПАУЗА';
+    else if (!isRunning && paused) pauseBtn.textContent = '▶ ПРОДОЛЖИТЬ';
+    else pauseBtn.textContent = 'Ⅱ ПАУЗА';
+}
+
+function resumeProcessing() {
+    if (isRunning || !micActive || !analyser) return;
+    isRunning = true;
+    paused = false;
+    runStartMs = performance.now();
+    lastAnalyzeTime = 0;
+    lastDashboardTime = 0;
+    lastDashboardSignature = '';
+    resumeAudioContext();
+    acquireWakeLock();
+    updateButtons();
+    updateDiagnostic();
+    updateTimer(true);
+    syncChladniActivity();
+    rafId = requestAnimationFrame(loop);
+}
+
+function pauseProcessing(reason = 'user') {
+    if (!isRunning) return;
+    elapsedMs += performance.now() - runStartMs;
+    isRunning = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    releaseWakeLock();
+    updateDurationDashboard(true);
+    updateTimer(true);
+    setReadout('ПАУЗА', reason === 'hidden'
+        ? 'Анализ приостановлен: вкладка была неактивна'
+        : 'Пауза · нажмите «Продолжить»');
+    updateButtons();
+    updateDiagnostic();
+}
+
+// Пауза: анализ останавливается, таймер замирает, микрофон отпускается (индикатор записи гаснет).
+// Измерения сохраняются — «Продолжить» или «СТАРТ» возобновят сессию с того же места.
+function pauseSession(reason = 'user') {
+    if (!isRunning) return;
+    pauseProcessing(reason);
+    paused = true;
+    releaseMic();
+    releaseWakeLock();
+    clearChakraGlow();
+    setText($('mobileLiveFreq'), '— — —');
+    setText($('chakraOnlyFreq'), '— — —');
+    if (reason === 'hidden') setReadout('ПАУЗА', 'Анализ приостановлен: вкладка была неактивна');
+    else setReadout('ПАУЗА', 'Пауза · нажмите «Продолжить» или СТАРТ');
+    updateButtons();
+    updateDiagnostic();
+    syncChladniActivity();
+}
+
+function togglePause() {
+    if (isStarting) return;
+    if (isRunning) pauseSession('user');
+    else if (paused) startMic();
+}
+
+async function startMic() {
+    if (isStarting || isRunning) return;
+    if (micActive) { resumeProcessing(); return; }
+
+    const wasPaused = paused;
+    isStarting = true;
+    setReadout('ЗАПУСК', wasPaused ? 'Продолжаем анализ…' : 'Запуск микрофона…');
+    updateButtons();
+    updateDiagnostic();
+    try {
+        await ensureAudioGraph();
+        await acquireMic();
+        isStarting = false;
+        resumeProcessing();
+    } catch (err) {
+        isStarting = false;
+        releaseMic();
+        updateDiagnostic('ошибка микрофона — ' + describeMicError(err));
+        if (wasPaused) setReadout('ПАУЗА', 'Не удалось возобновить · нажмите «Продолжить»');
+        else setReadout('ОШИБКА', 'Микрофон не запущен — нажмите СТАРТ');
+        updateButtons();
+        syncChladniActivity();
+    }
+}
+
+// Полная остановка (используется при закрытии/уходе со страницы): освобождает микрофон
+function stopAll() {
+    if (isRunning) pauseProcessing('user');
+    paused = false;
+    releaseMic();
+    releaseWakeLock();
+    clearChakraGlow();
+    setText($('mobileLiveFreq'), '— — —');
+    setText($('chakraOnlyFreq'), '— — —');
+    setText($('mobileLiveLabel'), 'Микрофон выключен · нажмите СТАРТ, чтобы продолжить');
+    setText($('mobileLiveState'), 'ОСТАНОВЛЕН');
+    updateButtons();
+    updateDiagnostic();
+    syncChladniActivity();
+}
+
+// Сброс: очищает измерения и время. Если анализ шёл или был на паузе — сразу начинает заново
+// (поток ещё жив → продолжаем мгновенно; после паузы → заново берём микрофон).
+function resetAll() {
+    const wasRunning = isRunning;
+    const shouldRestart = wasRunning || paused;
+    if (isRunning) pauseProcessing('user');
+    paused = false;
+
     elapsedMs = 0;
-    rawFrequencyDurations = {};
+    lastTimerSecond = -1;
+    rawBuckets = {};
     targetFrequencyDurations = {};
     log = [];
     loggedKeys.clear();
     resetDisplaySmoothing();
-    resetChakraStabilizers();
-    $('mobileLiveFreq').textContent = '— — —';
-    $('chakraOnlyFreq').textContent = '— — —';
-    $('mobileLiveLabel').textContent = shouldRestart ? 'Перезапуск анализа микрофона...' : 'Нажмите СТАРТ для анализа микрофона';
-    $('mobileLiveState').textContent = shouldRestart ? 'ПЕРЕЗАПУСК' : 'ГОТОВ';
-    updateTimer();
-    updateDurationDashboard();
+    clearChakraGlow();
+    resetChladniState();
+
+    setText($('mobileLiveFreq'), '— — —');
+    setText($('chakraOnlyFreq'), '— — —');
+    updateDurationDashboard(true);
+    updateTimer(true);
+
     if (shouldRestart) {
-        await startMic();
+        setReadout('ЗАПУСК', 'Сброс измерений…');
+        syncChladniActivity(true);
+        startMic();
+    } else {
+        releaseMic();
+        releaseWakeLock();
+        setReadout('ГОТОВ', 'Нажмите СТАРТ для анализа микрофона');
+        syncChladniActivity(true);
+    }
+    updateButtons();
+    updateDiagnostic();
+    syncChladniActivity(true);
+}
+
+// Автопауза при уходе со вкладки: rAF останавливается, поэтому и таймер должен остановиться
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isRunning) pauseSession('hidden');
+});
+
+// При закрытии/уходе со страницы обязательно отпускаем микрофон
+window.addEventListener('pagehide', () => {
+    if (micActive || isRunning) stopAll();
+});
+
+// ===================== УЗОРЫ ПО ЗВУКУ (визуализация, как на cymavis.com) =====================
+// Порт движка cymavis.com: 9 «настроек» узора (tuning mode) — Хладни, сетка, полярный,
+// гармоника, звезда, спираль, гексагон, Вороной, Лиссажу — и 12 цветовых палитр.
+// «Песок» из частиц оседает на узловых линиях поля φ(x,y); поле зависит от частоты,
+// моды и времени. Частицы живут в фундаментальной области (1/8 пластины или 1/12 круга/
+// гексагона) и зеркалятся по симметрии фигуры.
+
+const VIZ_PATTERN_KEYS = ['chladni', 'grid', 'polar', 'harmonic', 'star', 'spiral', 'hexagonal', 'voronoi', 'lissajous'];
+const VIZ_PATTERNS = {
+    chladni:   { label: 'Хладни',    en: 'Chladni' },
+    grid:      { label: 'Сетка',     en: 'Grid' },
+    polar:     { label: 'Полярный',  en: 'Polar' },
+    harmonic:  { label: 'Гармоника', en: 'Harmonic' },
+    star:      { label: 'Звезда',    en: 'Star' },
+    spiral:    { label: 'Спираль',   en: 'Spiral' },
+    hexagonal: { label: 'Гексагон',  en: 'Hexagonal' },
+    voronoi:   { label: 'Вороной',   en: 'Voronoi' },
+    lissajous: { label: 'Лиссажу',   en: 'Lissajous' }
+};
+
+// Палитры 1-в-1 как в cymavis (radial / conic / ripples / solid)
+const CHLADNI_PALETTES = {
+    cyan:    { label: 'Неон · циан', kind: 'radial', stops: [[0, '#d6faff'], [0.45, '#67e8f9'], [1, '#22b8ee']] },
+    fire:    { label: 'Огонь', kind: 'radial', stops: [[0, '#fff0b8'], [0.35, '#ffb648'], [0.7, '#ff6a2b'], [1, '#e5383b']] },
+    earth:   { label: 'Земля', kind: 'radial', stops: [[0, '#f8ecd0'], [0.5, '#e3c795'], [1, '#c4955a']] },
+    gold:    { label: 'Золото', kind: 'radial', stops: [[0, '#fff4cf'], [0.5, '#ffd36b'], [1, '#e8a72e']] },
+    fade:    { label: 'Закат · розовый', kind: 'radial', stops: [[0, '#ffb3d1'], [0.45, '#9d86ff'], [1, '#22d3c5']] },
+    white:   { label: 'Белый лёд', kind: 'solid', fallback: '#f1f5f9' },
+    rainbow: { label: 'Радуга', kind: 'conic', rotate: 40, start: -Math.PI / 2, fallback: '#9b6bff', stops: Array.from({ length: 13 }, (_, k) => [k / 12, `hsl(${k * 30}, 92%, 66%)`]) },
+    spread:  { label: 'Спектр', kind: 'conic', start: -0.75 * Math.PI, fallback: '#9b6bff', stops: [[0, '#4d96ff'], [0.22, '#a678ff'], [0.44, '#ff6b98'], [0.64, '#ffbd5c'], [0.82, '#4fe0b5'], [1, '#4d96ff']] },
+    split:   { label: 'Синий / оранжевый', kind: 'conic', start: -Math.PI / 2, fallback: '#4d9bff', stops: [[0, '#4d9bff'], [0.46, '#4d9bff'], [0.5, '#ffb347'], [0.96, '#ffb347'], [1, '#4d9bff']] },
+    fan:     { label: 'Веер', kind: 'conic', start: -Math.PI / 2, fallback: '#9b6bff', stops: ['#22d3c5', '#9b6bff', '#ff5e8a', '#22d3c5', '#9b6bff', '#ff5e8a'].flatMap((c, i, a) => [[i / a.length, c], [(i + 0.86) / a.length, c]]).concat([[1, '#22d3c5']]) },
+    ripples: { label: 'Волны', kind: 'ripples' },
+    comet:   { label: 'Комета', kind: 'conic', rotate: 20, start: -Math.PI / 2, fallback: '#9dbdff', stops: [[0, '#ffffff'], [0.05, '#e3eeff'], [0.35, '#86b0ff'], [0.7, '#5577d6'], [0.97, '#5577d6'], [1, '#ffffff']] }
+};
+
+const VIZ_PLATE_SCALE = 0.92;
+const CHLADNI_DEFAULT_FREQ = 528;
+
+// Собственные моды квадратной пластины: 35 пар [m, n] × s = ±1 → 70 мод, сортировка по λ = m² + n²
+const CHLADNI_MODES = [
+    [0, 2], [1, 3], [2, 4], [0, 4], [1, 5], [3, 5], [2, 6], [0, 6], [4, 6], [1, 7], [3, 7], [5, 7],
+    [2, 8], [0, 8], [4, 8], [6, 8], [1, 9], [3, 9], [5, 9], [7, 9], [2, 10], [0, 10], [4, 10], [6, 10], [8, 10],
+    [1, 11], [3, 11], [5, 11], [7, 11], [9, 11], [2, 12], [4, 12], [6, 12], [8, 12], [10, 12]
+].flatMap(([m, n], i) => [1, -1].map(s => ({ m, n, s, lambda: m * m + n * n + 1e-6 * i })))
+    .sort((a, b) => a.lambda - b.lambda);
+
+// Моды круглой мембраны (корни Бесселя J_m): 9 порядков × 5 корней = 45 мод
+const VIZ_BESSEL_MODES = [
+    [2.4048, 5.5201, 8.6537, 11.7915, 14.9309],
+    [3.8317, 7.0156, 10.1735, 13.3237, 16.4706],
+    [5.1356, 8.4172, 11.6198, 14.796, 17.9598],
+    [6.3802, 9.761, 13.0152, 16.2235, 19.4094],
+    [7.5883, 11.0647, 14.3725, 17.616, 20.8269],
+    [8.7715, 12.3386, 15.7002, 18.9801, 22.2178],
+    [9.9361, 13.5893, 17.0038, 20.3208, 23.5861],
+    [11.0864, 14.8213, 18.2876, 21.6415, 24.9349],
+    [12.2251, 16.0378, 19.5545, 22.9452, 26.2668]
+].flatMap((row, m) => row.map((root, k) => ({ m, k: k + 1, root }))).sort((a, b) => a.root - b.root);
+
+const VIZ_FACTORIALS = (() => {
+    const out = [1];
+    for (let i = 1; i <= 40; i++) out[i] = out[i - 1] * i;
+    return out;
+})();
+
+// Индекс «ступени» узора по частоте: лог-шкала 20–5000 Гц (границы — как в cymavis),
+// prevIdx включает гистерезис 3 %, чтобы частицы не встряхивались на границе мод.
+function vizFigureIndex(freq, prevIdx, count) {
+    const f = clamp(Number(freq) || 20, 20, 5000);
+    const raw = Math.floor(Math.log(f / 20) / Math.log(250) * (count - 1));
+    const idx = clamp(raw, 0, count - 1);
+    if (prevIdx === undefined || prevIdx === null || prevIdx < 0 || idx === prevIdx) return idx;
+    const boundary = 20 * Math.pow(250, Math.max(prevIdx, idx) / (count - 1));
+    if (idx > prevIdx) return f > boundary * 1.03 ? idx : prevIdx;
+    return f < boundary / 1.03 ? idx : prevIdx;
+}
+
+function vizFigureCount(pattern) {
+    if (pattern === 'chladni') return CHLADNI_MODES.length;
+    if (pattern === 'polar') return VIZ_BESSEL_MODES.length;
+    if (pattern === 'star') return 8;
+    if (pattern === 'spiral') return 7;
+    return 0;
+}
+
+// Дискретная «ступень» узора (для встряхивания частиц при смене рисунка); -1 — узор плавный
+function vizDiscreteKey(pattern, freq) {
+    const f = clamp(Number(freq) || 20, 20, 5000);
+    switch (pattern) {
+        case 'chladni': return vizFigureIndex(f, -1, CHLADNI_MODES.length);
+        case 'polar': return vizFigureIndex(f, -1, VIZ_BESSEL_MODES.length);
+        case 'star': return vizFigureIndex(f, -1, 8);
+        case 'spiral': return vizFigureIndex(f, -1, 7);
+        case 'grid': return Math.max(0, Math.floor(Math.log2(Math.max(60, f) / 60)));
+        case 'voronoi': return Math.max(2, Math.floor(f / 100));
+        case 'lissajous': return Math.max(1, Math.floor(f / 150)) * 100 + Math.max(1, Math.floor(f / 200));
+        default: return -1;
     }
 }
 
-// ========== КНОПКИ И ПОЛЗУНКИ ==========
-syncSettingsUI();
+function vizPluralRu(n, one, few, many) {
+    const n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+}
 
+// Подпись узора для HUD: «Хладни · 5:9», «Звезда · 5 лучей» и т. п.
+function vizModeText(pattern, freq) {
+    const p = VIZ_PATTERNS[pattern] || VIZ_PATTERNS.chladni;
+    const f = clamp(Number(freq) || CHLADNI_DEFAULT_FREQ, 20, 5000);
+    switch (pattern) {
+        case 'chladni': {
+            const m = CHLADNI_MODES[vizFigureIndex(f, -1, CHLADNI_MODES.length)];
+            return `${p.label} · ${m.m}:${m.n}`;
+        }
+        case 'grid': {
+            const n = 2 * Math.max(1, 1 + Math.floor(Math.log2(Math.max(60, f) / 60)));
+            return `${p.label} · ${n}×${n}`;
+        }
+        case 'polar': {
+            const m = VIZ_BESSEL_MODES[vizFigureIndex(f, -1, VIZ_BESSEL_MODES.length)];
+            return `${p.label} · m${m.m} k${m.k}`;
+        }
+        case 'harmonic': return `${p.label} · 3 тона`;
+        case 'star': {
+            const k = 3 + vizFigureIndex(f, -1, 8);
+            return `${p.label} · ${k} ${vizPluralRu(k, 'луч', 'луча', 'лучей')}`;
+        }
+        case 'spiral': {
+            const k = 2 + vizFigureIndex(f, -1, 7);
+            return `${p.label} · ${k} ${vizPluralRu(k, 'рукав', 'рукава', 'рукавов')}`;
+        }
+        case 'hexagonal': {
+            const k = 2 + 8 * Math.log(Math.max(20, f) / 20) / Math.log(250);
+            return `${p.label} · ${k.toFixed(1)}`;
+        }
+        case 'voronoi': {
+            const n = Math.max(2, Math.floor(f / 100));
+            return `${p.label} · ${n}×${n}`;
+        }
+        case 'lissajous': {
+            return `${p.label} · ${Math.max(1, Math.floor(f / 150))}:${Math.max(1, Math.floor(f / 200))}`;
+        }
+        default: return p.label;
+    }
+}
+
+// ---------- Поле узора φ(dx, dy) в координатах от центра холста (CSS px) ----------
+function vizBesselJ(m, x) {
+    // Ряд Бесселя J_m(x) = Σ (-1)^r (x/2)^(2r+m) / (r!·(r+m)!), до 28 членов (как в cymavis)
+    const half = x / 2;
+    let sum = 0;
+    for (let r = 0; r < 28; r++) {
+        const term = Math.pow(-1, r) * Math.pow(half, 2 * r + m) / (VIZ_FACTORIALS[r] * VIZ_FACTORIALS[r + m]);
+        sum += term;
+        if (Math.abs(term) < 1e-10) break;
+    }
+    return sum;
+}
+
+function vizInsideShape(shape, x, y, margin = 0) {
+    const lim = 1 - margin, ax = Math.abs(x), ay = Math.abs(y);
+    const SQRT3 = Math.sqrt(3);
+    if (shape === 'circle') return Math.hypot(x, y) <= lim;
+    if (shape === 'hexagon') return ax <= lim && ay <= SQRT3 / 2 * lim && SQRT3 * ax + ay <= SQRT3 * lim;
+    return Math.max(ax, ay) <= lim;
+}
+
+function vizEdgeDistance(shape, x, y) {
+    const ax = Math.abs(x), ay = Math.abs(y);
+    const SQRT3 = Math.sqrt(3);
+    if (shape === 'circle') return Math.hypot(x, y);
+    if (shape === 'hexagon') return Math.max(ax, ay / (SQRT3 / 2), (SQRT3 * ax + ay) / SQRT3);
+    return Math.max(ax, ay);
+}
+
+function vizFieldRaw(pattern, dx, dy, freq, amp, width, height, time) {
+    switch (pattern) {
+        case 'chladni': {
+            const side = VIZ_PLATE_SCALE * Math.min(width, height);
+            const u = dx / side + 0.5, v = dy / side + 0.5;
+            const mode = CHLADNI_MODES[vizFigureIndex(freq, -1, CHLADNI_MODES.length)];
+            return Math.cos(mode.n * Math.PI * u) * Math.cos(mode.m * Math.PI * v)
+                + mode.s * Math.cos(mode.m * Math.PI * u) * Math.cos(mode.n * Math.PI * v);
+        }
+        case 'grid': {
+            const side = VIZ_PLATE_SCALE * Math.min(width, height);
+            const u = dx / side, v = dy / side;
+            const f = 2 * Math.max(1, 1 + Math.floor(Math.log2(Math.max(60, freq) / 60)));
+            return Math.cos(f * Math.PI * u) * Math.cos(f * Math.PI * v);
+        }
+        case 'polar': {
+            // r > 1 защищает ряд Бесселя от больших аргументов (частицы и так внутри r ≤ 0.9)
+            const r = Math.hypot(dx, dy) / (0.46 * Math.min(width, height));
+            if (r > 1) return 1;
+            const theta = Math.atan2(dy, dx);
+            const mode = VIZ_BESSEL_MODES[vizFigureIndex(freq, -1, VIZ_BESSEL_MODES.length)];
+            return vizBesselJ(mode.m, mode.root * r) * Math.cos(mode.m * theta);
+        }
+        case 'harmonic': {
+            const u = dx / (0.4 * width), v = dy / (0.4 * height);
+            let sum = 0;
+            for (let t = 1; t <= 3; t++) {
+                const ft = freq * t;
+                sum += Math.sin(Math.max(1, Math.floor(ft / 200)) * Math.PI * u)
+                    * Math.sin(Math.max(1, Math.floor(ft / 250)) * Math.PI * v) / (t * t);
+            }
+            return sum;
+        }
+        case 'star': {
+            const r = Math.hypot(dx, dy) / (0.4 * Math.min(width, height));
+            const theta = Math.atan2(dy, dx);
+            const k = 3 + vizFigureIndex(freq, -1, 8);
+            return Math.cos(k * theta) * Math.sin(Math.PI * r * (2 + k / 3));
+        }
+        case 'spiral': {
+            const r = Math.hypot(dx, dy) / (0.4 * Math.min(width, height));
+            const theta = Math.atan2(dy, dx);
+            const k = 2 + vizFigureIndex(freq, -1, 7);
+            return Math.sin(k * theta + 3 * k * r) * Math.sin(Math.PI * r);
+        }
+        case 'hexagonal': {
+            const c = 0.46 * Math.min(width, height);
+            const u = dx / c, v = dy / c;
+            const k = 2 + 8 * Math.log(Math.max(20, freq) / 20) / Math.log(250);
+            let sum = 0;
+            for (let i = 0; i < 3; i++) {
+                const a = i * Math.PI / 3;
+                sum += Math.cos(k * (u * Math.cos(a) + v * Math.sin(a)));
+            }
+            return sum / 3;
+        }
+        case 'voronoi': {
+            const u = dx / (0.4 * width), v = dy / (0.4 * height);
+            const cells = Math.max(2, Math.floor(freq / 100));
+            const step = 2 / cells;
+            const k = freq * 0.03;
+            const phase = 0.1 * time * amp;
+            let sum = 0;
+            for (let i = 0; i < cells; i++) {
+                const ox = u - step * (i - cells / 2 + 0.5);
+                for (let j = 0; j < cells; j++) {
+                    const oy = v - step * (j - cells / 2 + 0.5);
+                    sum += Math.sin(Math.sqrt(ox * ox + oy * oy) * k + phase);
+                }
+            }
+            return sum / (cells * cells);
+        }
+        case 'lissajous': {
+            const u = dx / (0.4 * width), v = dy / (0.4 * height);
+            const a = Math.max(1, Math.floor(freq / 150));
+            const b = Math.max(1, Math.floor(freq / 200));
+            return Math.sin(a * Math.PI * u + (0.001 * freq + 0.05 * time * amp)) * Math.sin(b * Math.PI * v)
+                + 0.3 * Math.sin((a + b) * Math.PI * u * v);
+        }
+        default:
+            return 0;
+    }
+}
+
+// Вороной: поле φ за один проход по ячейкам и отдельно аналитический градиент того же поля.
+// Формула та же, что в cymavis; градиент считается только для неосевших частиц, а на высоких
+// частотах (до 50×50 ячеек) аналитическая форма в разы быстрее центральной разности.
+function vizVoronoiPhi(x, y, freq, amp, w, h, time) {
+    const u = x / (0.4 * w), v = y / (0.4 * h);
+    const cells = Math.max(2, Math.floor(freq / 100));
+    const step = 2 / cells;
+    const k = freq * 0.03;
+    const phase = 0.1 * time * amp;
+    let phi = 0;
+    for (let i = 0; i < cells; i++) {
+        const ox = u - step * (i - cells / 2 + 0.5);
+        const ox2 = ox * ox;
+        for (let j = 0; j < cells; j++) {
+            const oy = v - step * (j - cells / 2 + 0.5);
+            phi += Math.sin(k * Math.sqrt(ox2 + oy * oy) + phase);
+        }
+    }
+    return phi / (cells * cells);
+}
+
+function vizVoronoiGrad(x, y, freq, amp, w, h, time) {
+    const u = x / (0.4 * w), v = y / (0.4 * h);
+    const cells = Math.max(2, Math.floor(freq / 100));
+    const step = 2 / cells;
+    const k = freq * 0.03;
+    const phase = 0.1 * time * amp;
+    let gx = 0, gy = 0;
+    for (let i = 0; i < cells; i++) {
+        const ox = u - step * (i - cells / 2 + 0.5);
+        const ox2 = ox * ox;
+        for (let j = 0; j < cells; j++) {
+            const oy = v - step * (j - cells / 2 + 0.5);
+            const r = Math.sqrt(ox2 + oy * oy);
+            if (r < 1e-6) continue;
+            const c = Math.cos(k * r + phase) * k / r;
+            gx += c * ox;
+            gy += c * oy;
+        }
+    }
+    const norm = cells * cells;
+    return { gx: gx / (norm * 0.4 * w), gy: gy / (norm * 0.4 * h) };
+}
+
+// Градиент поля для «гладких» узоров — центральная разность с шагом 2 px (как в cymavis).
+function vizGradient(mode, x, y, freq, amp, w, h, time) {
+    const e = 2;
+    const gx = (vizFieldRaw(mode, x + e, y, freq, amp, w, h, time) - vizFieldRaw(mode, x - e, y, freq, amp, w, h, time)) / (2 * e);
+    const gy = (vizFieldRaw(mode, x, y + e, freq, amp, w, h, time) - vizFieldRaw(mode, x, y - e, freq, amp, w, h, time)) / (2 * e);
+    return { gx, gy };
+}
+
+// ===================== ДВИЖОК ВИЗУАЛИЗАЦИИ =====================
+class CymaEngine {
+    constructor() {
+        this.particles = [];
+        this.count = 0;
+        this.width = 0;
+        this.height = 0;
+        this.plate = 0;      // сторона описанного квадрата пластины (CSS px)
+        this.region = 0;     // a = 0.46·min(w,h) — радиус фундаментальной области
+        this.time = 0;
+        this.frequency = CHLADNI_DEFAULT_FREQ;
+        this.amplitude = 0;
+        this.palette = 'rainbow';
+        this.tuningMode = 'chladni';
+        this.figure = vizFigureIndex(CHLADNI_DEFAULT_FREQ, -1, CHLADNI_MODES.length);
+        this.mask = document.createElement('canvas');
+        this.tint = document.createElement('canvas');
+        this.bloom = document.createElement('canvas');
+        this.maskCtx = this.mask.getContext('2d');
+        this.tintCtx = this.tint.getContext('2d');
+        this.bloomCtx = this.bloom.getContext('2d');
+    }
+
+    get shape() {
+        if (this.tuningMode === 'hexagonal') return 'hexagon';
+        if (this.tuningMode === 'polar' || this.tuningMode === 'star' || this.tuningMode === 'spiral') return 'circle';
+        return 'square';
+    }
+
+    initializeParticles(count) {
+        this.count = count;
+        this.particles = [];
+        for (let i = 0; i < count; i++) {
+            const p = { x: 0, y: 0, vx: 0, vy: 0, age: 1000 * Math.random(), intensity: 0, energy: 0, settled: false, size: 0.6 + 0.8 * Math.random(), edge: 0 };
+            this.reseed(p);
+            this.particles.push(p);
+        }
+    }
+
+    reseed(p) {
+        const a = this.region;
+        if (this.shape === 'square') {
+            const e = Math.random() * a * 0.9, r = Math.random() * a * 0.9;
+            p.x = Math.min(e, r);       // 0 ≤ x ≤ y ≤ a — фундаментальный треугольник
+            p.y = Math.max(e, r);
+        } else {
+            const theta = Math.random() * (Math.PI / 6);
+            const k = Math.sqrt(3) / (Math.sqrt(3) * Math.cos(theta) + Math.sin(theta));
+            const n = Math.sqrt(Math.random()) * (this.shape === 'hexagon' ? a * k : a) * 0.9;
+            p.x = n * Math.cos(theta); p.y = n * Math.sin(theta);
+        }
+        p.vx = 0; p.vy = 0; p.edge = 0; p.settled = false; p.intensity *= 0.4;
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+        this.plate = Math.max(40, 2 * Math.floor(Math.min(width, height) * VIZ_PLATE_SCALE / 2));
+        this.region = 0.46 * Math.min(width, height);
+        // Как на cymavis: частиц = ceil(N / 4), где N = 800 на узких экранах (< 768 px) и 2000 на широких
+        this.initializeParticles(Math.ceil((width < 768 ? 800 : 2000) / 4));
+    }
+
+    clearTrail() {
+        for (const c of [this.maskCtx, this.tintCtx]) {
+            if (!c) continue;
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.globalAlpha = 1;
+            c.globalCompositeOperation = 'source-over';
+            c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+        }
+    }
+
+    setPalette(key) {
+        if (CHLADNI_PALETTES[key]) this.palette = key;
+    }
+
+    // Смена узора: пересоздаём частицы под новую форму (квадрат / круг / гексагон)
+    setTuningMode(mode) {
+        if (!VIZ_PATTERNS[mode] || mode === this.tuningMode) return;
+        this.tuningMode = mode;
+        const n = vizFigureCount(mode);
+        const f = clamp(this.frequency, 20, 5000);
+        this.figure = n ? vizFigureIndex(f, -1, n) : vizDiscreteKey(mode, f);
+        if (this.width > 0 && this.height > 0) {
+            this.initializeParticles(this.count || Math.ceil((this.width < 768 ? 800 : 2000) / 4));
+        }
+        this.clearTrail();
+    }
+
+    setFrequency(freq, kick = 1) {
+        const f = clamp(Number(freq) || 440, 20, 20000);
+        this.frequency = f;
+        const n = vizFigureCount(this.tuningMode);
+        const next = n ? vizFigureIndex(f, this.figure, n) : vizDiscreteKey(this.tuningMode, clamp(f, 20, 5000));
+        if (next === this.figure) return;
+        this.figure = next;
+        // Смена моды/ступени: «встряхиваем» песок, чтобы он заново перестроился на новых линиях
+        for (const p of this.particles) {
+            p.vx += (Math.random() - 0.5) * 3 * kick;
+            p.vy -= (1 + 2 * Math.random()) * kick;
+            p.settled = false;
+            p.intensity *= 1 - 0.65 * kick;
+        }
+    }
+
+    keepInFundamentalRegion(p) {
+        const a = this.region, shape = this.shape;
+        let x = p.x, y = p.y;
+        if (shape === 'square') {
+            if (x < 0) { x = -x; p.vx = 0.7 * Math.abs(p.vx); }
+            if (y < 0) { y = -y; p.vy = 0.7 * Math.abs(p.vy); }
+            if (x > a) { x = a - (x - a); p.vx = -0.7 * Math.abs(p.vx); }
+            if (y > a) { y = a - (y - a); p.vy = -0.7 * Math.abs(p.vy); }
+            if (x > y) { const t = x; x = y; y = t; const tv = p.vx; p.vx = p.vy; p.vy = tv; }
+        } else {
+            const r = Math.hypot(x, y);
+            let theta = Math.atan2(y, x);
+            theta = ((theta % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3);
+            if (theta > Math.PI / 6) theta = Math.PI / 3 - theta;
+            x = r * Math.cos(theta); y = r * Math.sin(theta);
+            if (!vizInsideShape(shape, x / a, y / a, 0.006)) {
+                let k = 0.96;
+                while (!vizInsideShape(shape, x * k / a, y * k / a, 0.006)) k *= 0.96;
+                x *= k; y *= k;
+                const len = Math.max(0.001, Math.hypot(x, y));
+                const nx = x / len, ny = y / len;
+                const vn = p.vx * nx + p.vy * ny;
+                if (vn > 0) { p.vx -= 1.7 * vn * nx; p.vy -= 1.7 * vn * ny; }
+            }
+        }
+        p.x = x; p.y = y;
+        const edge = vizEdgeDistance(shape, x / a, y / a);
+        p.edge = edge >= 0.94 ? p.edge + 1 : 0;
+        if (p.edge > 12) this.reseed(p);
+    }
+
+    update() {
+        const mode = this.tuningMode;
+        if (this.region < 8 || !this.particles.length) return;
+        this.time += 1 / 60;
+        const amp = clamp(this.amplitude, 0, 1);
+        const t = clamp((amp - 0.004) / 0.12, 0, 1);
+        const env = t * t * (3 - 2 * t);
+        const w = this.width, h = this.height, freq = this.frequency, time = this.time;
+        for (const p of this.particles) {
+            const phi = mode === 'voronoi'
+                ? vizVoronoiPhi(p.x, p.y, freq, amp, w, h, time)
+                : vizFieldRaw(mode, p.x, p.y, freq, amp, w, h, time);
+            if (Math.abs(phi) < 0.15 && env > 0) {
+                // Частица на узловой линии: гасим скорость и накапливаем яркость
+                p.vx *= 0.8; p.vy *= 0.8;
+                p.settled = true;
+                const k = 0.1 + 0.9 * env;
+                p.intensity = Math.min(1, p.intensity + 0.03 * k);
+                p.energy = Math.min(1, p.energy + 0.02 * k);
+            } else {
+                const l = phi * amp * 5;
+                if (l !== 0) {
+                    // Градиент нужен только частицам вне узловой линии
+                    const g = mode === 'voronoi'
+                        ? vizVoronoiGrad(p.x, p.y, freq, amp, w, h, time)
+                        : vizGradient(mode, p.x, p.y, freq, amp, w, h, time);
+                    p.vx += -g.gx * l * 6;
+                    p.vy += -g.gy * l * 6;
+                }
+                p.settled = false;
+                p.intensity = Math.max(0, p.intensity - 0.01);
+                p.energy = Math.max(0, p.energy - 0.01);
+            }
+            p.vx *= 0.95; p.vy *= 0.95;
+            p.x += p.vx; p.y += p.vy;
+            this.keepInFundamentalRegion(p);
+            p.age += 0.016;
+        }
+    }
+
+    // Сколько шагов симуляции нужно для статичного превью: «песок» остальных узоров
+    // собирается за ~125 шагов; Вороной на высоких частотах «жёстче» и оседает за меньшее
+    // число шагов (а на 50×50 ячейках каждый шаг дорогой), на низких (2×2) — наоборот.
+    previewSteps() {
+        if (this.tuningMode !== 'voronoi') return 125;
+        const f = Math.max(100, clamp(this.frequency, 20, 5000));
+        return clamp(Math.round(48 * 1200 / f), 8, 150);
+    }
+
+    // Быстро «насыпать» узор для статичного превью (когда анализ не идёт)
+    preview(freq) {
+        const mode = this.tuningMode;
+        this.setFrequency(clamp(Number(freq) || CHLADNI_DEFAULT_FREQ, 20, 5000), 1);
+        const n = vizFigureCount(mode);
+        const f = clamp(this.frequency, 20, 5000);
+        this.figure = n ? vizFigureIndex(f, -1, n) : vizDiscreteKey(mode, f);
+        this.clearTrail();
+        this.amplitude = 0.85;
+        const steps = this.previewSteps();
+        for (let i = 0; i < steps; i++) this.update();
+        this.amplitude = 0.3;
+        const tail = Math.min(20, Math.max(6, Math.round(steps / 4)));
+        for (let i = 0; i < tail; i++) this.update();
+        return this.frequency;
+    }
+
+    // Стиль заливки маски: радиальный/конический градиент, «волны» или сплошной цвет
+    _makeFill(ctx, cx, cy, radius, timeSec) {
+        const p = CHLADNI_PALETTES[this.palette] || CHLADNI_PALETTES.rainbow;
+        if (p.kind === 'solid') return p.fallback || '#f1f5f9';
+        if (p.kind === 'ripples') {
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+            for (let i = 0; i <= 36; i++) {
+                const a = 0.5 + 0.5 * Math.cos(Math.PI * 2 * (i / 36 * 3 - timeSec / 8));
+                grad.addColorStop(i / 36, `hsl(${Math.round(232 - 46 * a)}, 95%, ${Math.round(62 + 14 * a)}%)`);
+            }
+            return grad;
+        }
+        if (p.kind === 'conic') {
+            if (typeof ctx.createConicGradient === 'function') {
+                const rot = p.rotate ? ((timeSec / p.rotate) % 1) * Math.PI * 2 : 0;
+                const grad = ctx.createConicGradient(p.start + rot, cx, cy);
+                for (const [offset, color] of p.stops) grad.addColorStop(offset, color);
+                return grad;
+            }
+            return p.fallback || '#9b6bff';
+        }
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        for (const [offset, color] of p.stops) grad.addColorStop(offset, color);
+        return grad;
+    }
+
+    render(ctx, cssW, cssH, dpr) {
+        const canvas = ctx.canvas;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#030712';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const m = this.plate, shape = this.shape;
+        const cx = cssW / 2, cy = cssH / 2;
+        if (m < 40 || !this.particles.length) return;
+
+        // Offscreen-буферы: маска частиц (A), цветной слой (A), bloom (A / 7)
+        const A = Math.max(2, 2 * Math.round((m * dpr) / 2));
+        if (this.mask.width !== A) {
+            this.mask.width = this.mask.height = A;
+            this.tint.width = this.tint.height = A;
+            const S0 = Math.max(2, 2 * Math.round(A / 7 / 2));
+            this.bloom.width = this.bloom.height = S0;
+        }
+        const L = this.maskCtx, T = this.tintCtx, B = this.bloomCtx;
+        const S = this.bloom.width;
+        if (!L || !T || !B) return;
+
+        // 1. След частиц: старые точки медленно гаснут (destination-out)
+        L.setTransform(1, 0, 0, 1, 0, 0);
+        L.globalAlpha = 1;
+        L.globalCompositeOperation = 'destination-out';
+        L.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        L.fillRect(0, 0, A, A);
+        L.globalCompositeOperation = 'source-over';
+        const scale = A / m;
+        L.setTransform(scale, 0, 0, scale, A / 2, A / 2);
+        L.fillStyle = '#ffffff';
+        const TAU = Math.PI * 2;
+        const square = shape === 'square';
+        const SIZES = [1, 0.74, 0.48];
+        for (let i = 0; i < this.particles.length; i++) {
+            const p = this.particles[i];
+            const r = p.settled ? p.size * (0.76 + 0.66 * p.intensity) : 0.78 * p.size;
+            const alpha = p.settled ? Math.min(0.95, 0.15 + 0.78 * p.intensity) : Math.max(0.15, 0.35 * p.intensity);
+            L.globalAlpha = alpha * SIZES[i % 3];
+            const x = p.x, y = p.y;
+            L.beginPath();
+            if (square) {
+                // 8 отражений фундаментального треугольника: (±x, ±y) и (±y, ±x)
+                L.moveTo(x + r, y); L.arc(x, y, r, 0, TAU);
+                L.moveTo(-x + r, y); L.arc(-x, y, r, 0, TAU);
+                L.moveTo(x + r, -y); L.arc(x, -y, r, 0, TAU);
+                L.moveTo(-x + r, -y); L.arc(-x, -y, r, 0, TAU);
+                L.moveTo(y + r, x); L.arc(y, x, r, 0, TAU);
+                L.moveTo(-y + r, x); L.arc(-y, x, r, 0, TAU);
+                L.moveTo(y + r, -x); L.arc(y, -x, r, 0, TAU);
+                L.moveTo(-y + r, -x); L.arc(-y, -x, r, 0, TAU);
+            } else {
+                // 12 отражений сектора 0…30°: 6 поворотов на k·60° для (x, y) и (x, −y)
+                for (let e = 0; e < 12; e++) {
+                    const a = VIZ_SECTOR_COS[e % 6], b = VIZ_SECTOR_SIN[e % 6];
+                    const ry = e < 6 ? y : -y;
+                    const px = x * a - ry * b, py = x * b + ry * a;
+                    L.moveTo(px + r, py); L.arc(px, py, r, 0, TAU);
+                }
+            }
+            L.fill();
+        }
+        L.globalAlpha = 1;
+
+        // 2. Тонировка маски градиентом выбранной палитры
+        T.setTransform(1, 0, 0, 1, 0, 0);
+        T.globalAlpha = 1;
+        T.globalCompositeOperation = 'copy';
+        T.drawImage(this.mask, 0, 0);
+        T.globalCompositeOperation = 'source-in';
+        T.fillStyle = this._makeFill(T, A / 2, A / 2, 0.62 * A, this.time);
+        T.fillRect(0, 0, A, A);
+
+        // 3. Мягкое свечение (bloom)
+        B.setTransform(1, 0, 0, 1, 0, 0);
+        B.globalCompositeOperation = 'copy';
+        if ('imageSmoothingQuality' in B) B.imageSmoothingQuality = 'medium';
+        B.drawImage(this.tint, 0, 0, S, S);
+
+        // 4. Фигура на основном canvas (координаты в CSS-пикселях)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const left = cx - m / 2, top = cy - m / 2, radius = m / 2;
+        ctx.save();
+        ctx.beginPath();
+        if (shape === 'circle') ctx.arc(cx, cy, radius, 0, TAU);
+        else if (shape === 'hexagon') {
+            for (let i = 0; i < 6; i++) {
+                const px = cx + radius * VIZ_SECTOR_COS[i], py = cy + radius * VIZ_SECTOR_SIN[i];
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+        } else ctx.rect(left, top, m, m);
+        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 0.5 * Math.min(cssW, cssH));
+        bg.addColorStop(0, 'rgba(30, 35, 50, 0.2)');
+        bg.addColorStop(1, 'rgba(15, 18, 28, 0.2)');
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(180, 195, 215, 0.62)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.clip();
+        ctx.globalAlpha = 0.6;
+        ctx.drawImage(this.bloom, left, top, m, m);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(this.tint, left, top, m, m);
+        ctx.restore();
+    }
+}
+
+// Косинусы и синусы углов k·60° для зеркалирования круга/гексагона
+const VIZ_SECTOR_COS = [1, 0.5, -0.5, -1, -0.5, 0.5];
+const VIZ_SECTOR_SIN = [0, 0.8660254037844386, 0.8660254037844386, 0, -0.8660254037844386, -0.8660254037844386];
+
+const CHLADNI_HUD_IDS = {
+    main: { freq: 'chladniFreq', mode: 'chladniPatternSelect', status: 'chladniStatus', amp: 'chladniAmp', bar: 'chladniAmpBar' },
+    full: { freq: 'chladniFullFreq', mode: 'chladniFullPatternSelect', status: 'chladniFullStatus', amp: 'chladniFullAmp', bar: 'chladniFullAmpBar' }
+};
+
+// ---------- Состояние визуализации и связь с анализатором ----------
+const chladniState = {
+    targetFreq: 0,   // доминирующая частота (20..5000) для движка
+    shownFreq: 0,    // реальная измеренная частота для HUD
+    targetAmp: 0,    // целевая амплитуда «вибрации» (0..1)
+    lastPeakAt: 0
+};
+const chladniViews = { main: null, full: null };
+let chladniRaf = null;
+let chladniLastTs = 0;
+
+// Вызывается из analyzeFrame() на каждом кадре анализа
+function updateChladniSignal(dominant, nowPerf) {
+    if (dominant && dominant.freq > 20) {
+        const lvl = clamp((Number(dominant.level) || 0) / 100, 0, 1);
+        chladniState.targetFreq = clamp(dominant.freq, 20, 5000);
+        chladniState.shownFreq = dominant.freq;
+        chladniState.targetAmp = 0.35 + 0.65 * lvl;
+        chladniState.lastPeakAt = nowPerf;
+    } else {
+        chladniState.targetAmp = 0;
+    }
+}
+
+function resetChladniState() {
+    chladniState.targetFreq = 0;
+    chladniState.shownFreq = 0;
+    chladniState.targetAmp = 0;
+    chladniState.lastPeakAt = 0;
+    for (const key of ['main', 'full']) {
+        const v = chladniViews[key];
+        if (v) {
+            if (v.engine.count) v.engine.initializeParticles(v.engine.count);
+            v.needsSettle = true;
+            v.acc = 0;
+        }
+    }
+}
+
+function getChladniView(key) {
+    if (chladniViews[key]) return chladniViews[key];
+    const canvas = $(key === 'main' ? 'chladniCanvas' : 'chladniFullCanvas');
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const view = { key, canvas, ctx, engine: new CymaEngine(), cssW: 0, cssH: 0, dpr: 0, acc: 0, needsSettle: true };
+    view.engine.setPalette(settings.chladniPalette);
+    view.engine.setTuningMode(settings.vizPattern);
+    chladniViews[key] = view;
+    return view;
+}
+
+function getActiveChladniViews() {
+    const out = [];
+    if (settings.vizMode === 'chladni') {
+        const v = getChladniView('main');
+        if (v) out.push(v);
+    }
+    if ($('chladniOverlay').classList.contains('show')) {
+        const v = getChladniView('full');
+        if (v) out.push(v);
+    }
+    return out;
+}
+
+function resizeChladniView(view) {
+    const rect = view.canvas.getBoundingClientRect();
+    const cssW = Math.round(rect.width), cssH = Math.round(rect.height);
+    if (cssW < 16 || cssH < 16) { view.cssW = 0; view.cssH = 0; return false; }
+    const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    if (view.cssW === cssW && view.cssH === cssH && view.dpr === dpr) return false;
+    view.cssW = cssW;
+    view.cssH = cssH;
+    view.dpr = dpr;
+    view.canvas.width = Math.round(cssW * dpr);
+    view.canvas.height = Math.round(cssH * dpr);
+    view.engine.resize(cssW, cssH);
+    view.needsSettle = true;
+    view.acc = 0;
+    return true;
+}
+
+function settleChladniPreview(view) {
+    const freq = chladniState.targetFreq > 20 ? chladniState.targetFreq : CHLADNI_DEFAULT_FREQ;
+    view.engine.preview(freq);
+    view.needsSettle = false;
+}
+
+function updateChladniHud(view) {
+    const ids = CHLADNI_HUD_IDS[view.key];
+    const eng = view.engine;
+    const pattern = eng.tuningMode;
+    const showFreq = (isRunning || paused) && chladniState.shownFreq > 20;
+    setText($(ids.freq), showFreq ? Math.round(chladniState.shownFreq) + ' Гц' : '— Гц');
+
+    // Бейдж-селект: выбранный пункт показывает текущую фигуру («Хладни · 5:9»),
+    // остальные пункты списка — короткие названия узоров
+    const sel = $(ids.mode);
+    if (sel) {
+        if (sel.value !== pattern) sel.value = pattern;
+        const opt = sel.options[sel.selectedIndex];
+        const summary = vizModeText(pattern, eng.frequency);
+        if (opt && opt.textContent !== summary) opt.textContent = summary;
+    }
+
+    const pct = isRunning ? Math.round(clamp(eng.amplitude, 0, 1) * 100) : 0;
+    setText($(ids.amp), pct + '%');
+    const bar = $(ids.bar);
+    if (bar) bar.style.transform = `scaleX(${(pct / 100).toFixed(2)})`;
+
+    let status;
+    if (isRunning) {
+        const alive = chladniState.targetAmp > 0 && (performance.now() - chladniState.lastPeakAt < 900);
+        status = alive ? 'Звук строит узор' : 'Слушаю микрофон…';
+    } else if (paused) {
+        status = 'Пауза · нажмите «Продолжить»';
+    } else {
+        status = 'Узор ждёт звук';
+    }
+    setText($(ids.status), status);
+}
+
+function drawChladniStatic(view, forceSettle = false) {
+    resizeChladniView(view);
+    if (!view.cssW) return;
+    if (forceSettle || view.needsSettle) settleChladniPreview(view);
+    view.engine.render(view.ctx, view.cssW, view.cssH, view.dpr);
+    updateChladniHud(view);
+}
+
+function chladniTick(ts) {
+    chladniRaf = null;
+    const views = getActiveChladniViews();
+    if (!views.length) return;
+    if (!isRunning) {
+        // Пауза / остановка: рисуем один статичный кадр и выходим из цикла
+        for (const view of views) drawChladniStatic(view, false);
+        return;
+    }
+    const dt = chladniLastTs ? Math.min(0.1, (ts - chladniLastTs) / 1000) : 1 / 60;
+    chladniLastTs = ts;
+    const nowPerf = performance.now();
+    const alive = chladniState.targetFreq > 20 && (nowPerf - chladniState.lastPeakAt < 800);
+    const targetAmp = alive ? chladniState.targetAmp : 0;
+
+    for (const view of views) {
+        resizeChladniView(view);
+        if (!view.cssW) continue;
+        view.needsSettle = false;
+        const eng = view.engine;
+        if (alive) eng.setFrequency(chladniState.targetFreq, 0.18);
+        const k = Math.min(1, dt * 7);
+        eng.amplitude += (targetAmp - eng.amplitude) * k;
+        if (targetAmp === 0 && eng.amplitude < 0.002) eng.amplitude = 0;
+        // Фиксированный шаг симуляции 1/60 с (не зависит от частоты обновления экрана)
+        view.acc += dt;
+        let steps = 0;
+        while (view.acc >= 1 / 60 && steps < 3) {
+            eng.update();
+            view.acc -= 1 / 60;
+            steps++;
+        }
+        if (view.acc > 0.08) view.acc = 0;
+        if (steps > 0) {
+            eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
+            updateChladniHud(view);
+        }
+    }
+    chladniRaf = requestAnimationFrame(chladniTick);
+}
+
+// Запускает/останавливает цикл визуализации и рисует статичные кадры в зависимости от состояния
+function syncChladniActivity(forceSettle = false) {
+    const views = getActiveChladniViews();
+    if (!views.length) {
+        if (chladniRaf) { cancelAnimationFrame(chladniRaf); chladniRaf = null; }
+        chladniLastTs = 0;
+        return;
+    }
+    if (isRunning) {
+        if (!chladniRaf) {
+            chladniLastTs = 0;
+            chladniRaf = requestAnimationFrame(chladniTick);
+        }
+        return;
+    }
+    if (chladniRaf) { cancelAnimationFrame(chladniRaf); chladniRaf = null; }
+    chladniLastTs = 0;
+    for (const view of views) drawChladniStatic(view, forceSettle);
+}
+
+function applyChladniPalette() {
+    for (const key of ['main', 'full']) {
+        const v = chladniViews[key];
+        if (v) v.engine.setPalette(settings.chladniPalette);
+    }
+    if (chladniRaf) return; // активный цикл перерисует сам
+    for (const view of getActiveChladniViews()) {
+        if (!view.cssW) continue;
+        view.engine.render(view.ctx, view.cssW, view.cssH, view.dpr);
+        updateChladniHud(view);
+    }
+}
+
+// Синхронизация кнопок-плиток узора в настройках и бейджей-селектов на карточке/оверлее
+function syncVizPatternUI() {
+    const pattern = VIZ_PATTERNS[settings.vizPattern] ? settings.vizPattern : 'chladni';
+    document.querySelectorAll('.viz-pattern-btn').forEach(btn => {
+        const active = btn.dataset.pattern === pattern;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    for (const key of ['main', 'full']) {
+        const sel = $(CHLADNI_HUD_IDS[key].mode);
+        if (!sel) continue;
+        for (const o of sel.options) {
+            if (VIZ_PATTERNS[o.value]) o.textContent = VIZ_PATTERNS[o.value].label;
+        }
+        sel.value = pattern;
+    }
+}
+
+function applyVizPattern(forceSettle = false) {
+    const pattern = VIZ_PATTERNS[settings.vizPattern] ? settings.vizPattern : 'chladni';
+    for (const key of ['main', 'full']) {
+        const v = chladniViews[key];
+        if (v) { v.engine.setTuningMode(pattern); v.needsSettle = true; }
+    }
+    syncVizPatternUI();
+    if (forceSettle || !chladniRaf) syncChladniActivity(forceSettle);
+}
+
+function applyVizMode(forceSettle = false) {
+    const chladni = settings.vizMode === 'chladni';
+    $('chakraColumn').classList.toggle('chladni-mode', chladni);
+    const toggle = $('vizToggleBtn');
+    setText(toggle, chladni ? '◎ Показать чакры' : '✦ Узоры по звуку');
+    toggle.setAttribute('aria-pressed', chladni ? 'true' : 'false');
+    $('chakraCardFullscreenBtn').title = chladni ? 'Развернуть узор по звуку' : 'Развернуть чакры';
+    syncChladniActivity(forceSettle);
+}
+
+function setVizMode(mode) {
+    const next = mode === 'chladni' ? 'chladni' : 'chakras';
+    const changed = settings.vizMode !== next;
+    settings.vizMode = next;
+    saveSettings();
+    $('vizMode').value = next;
+    applyVizMode(changed);
+}
+
+// Выбор узора сразу включает визуализацию вместо чакр
+function setVizPattern(pattern) {
+    if (!VIZ_PATTERNS[pattern]) return;
+    settings.vizPattern = pattern;
+    settings.vizMode = 'chladni';
+    saveSettings();
+    $('vizMode').value = 'chladni';
+    for (const key of ['main', 'full']) {
+        const v = chladniViews[key];
+        if (v) { v.engine.setTuningMode(pattern); v.needsSettle = true; }
+    }
+    syncVizPatternUI();
+    applyVizMode(true);
+}
+
+function openChladniOverlay() {
+    openModal($('chladniOverlay'), $('chakraCardFullscreenBtn'));
+    syncChladniActivity();
+}
+
+function closeChladniOverlay() {
+    closeModal($('chladniOverlay'));
+    syncChladniActivity();
+}
+
+function openFullscreenViz() {
+    if (settings.vizMode === 'chladni') openChladniOverlay();
+    else openModal($('chakraOnlyOverlay'), $('chakraCardFullscreenBtn'));
+}
+
+// ---------- Обработчики визуализации ----------
+// Бейджи-селекты узора в HUD карточки и полноэкранного режима
+function initPatternSelects() {
+    for (const key of ['main', 'full']) {
+        const sel = $(CHLADNI_HUD_IDS[key].mode);
+        if (!sel) continue;
+        sel.innerHTML = '';
+        for (const pattern of VIZ_PATTERN_KEYS) {
+            const opt = document.createElement('option');
+            opt.value = pattern;
+            opt.textContent = VIZ_PATTERNS[pattern].label;
+            sel.appendChild(opt);
+        }
+        sel.addEventListener('change', () => setVizPattern(sel.value));
+    }
+    syncVizPatternUI();
+}
+initPatternSelects();
+
+$('vizToggleBtn').addEventListener('click', () => setVizMode(settings.vizMode === 'chladni' ? 'chakras' : 'chladni'));
+
+$('vizMode').addEventListener('change', e => setVizMode(e.target.value));
+
+$('vizPatternGrid').addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('.viz-pattern-btn') : null;
+    if (!btn || !btn.dataset.pattern) return;
+    setVizPattern(btn.dataset.pattern);
+});
+
+$('chladniPalette').addEventListener('change', e => {
+    const next = CHLADNI_PALETTES[e.target.value] ? e.target.value : 'rainbow';
+    settings.chladniPalette = next;
+    saveSettings();
+    applyChladniPalette();
+});
+
+$('exitChladniBtn').addEventListener('click', closeChladniOverlay);
+
+window.addEventListener('resize', () => {
+    for (const view of getActiveChladniViews()) {
+        if (resizeChladniView(view)) view.needsSettle = true;
+    }
+    if (!chladniRaf) syncChladniActivity(false);
+});
+
+// ===================== ДИАГНОСТИКА =====================
+let diagFlashTimer = null;
+
+function updateDiagnostic(errorText) {
+    if (diagFlashTimer) return;
+    const el = $('freqAudioDiagnostic');
+    if (errorText) {
+        setText(el, 'ДИАГНОСТИКА: ' + errorText);
+        return;
+    }
+    if (isStarting) {
+        setText(el, 'ДИАГНОСТИКА: запуск микрофона…');
+        return;
+    }
+    if (!isRunning && !micActive) {
+        setText(el, paused
+            ? 'ДИАГНОСТИКА: пауза · микрофон отпущен, нажмите «Продолжить» или СТАРТ'
+            : 'ДИАГНОСТИКА: нажмите «СТАРТ» для включения микрофона');
+        return;
+    }
+    const step = (audioCtx && analyser) ? audioCtx.sampleRate / analyser.fftSize : 0;
+    const audioHint = (audioCtx && audioCtx.state !== 'running') ? ' · звук ждёт жеста — нажмите в любом месте' : '';
+    setText(el, `ДИАГНОСТИКА: микрофон ${isRunning ? 'активен' : 'на паузе'} · FFT ${settings.fftSize} (шаг сетки ${step.toFixed(1)} Гц) · диапазон до ${settings.rangeHz} Гц · целей: ${getTargets().length}${audioHint}`);
+}
+
+function flashDiag(message) {
+    clearTimeout(diagFlashTimer);
+    setText($('freqAudioDiagnostic'), message);
+    diagFlashTimer = setTimeout(() => {
+        diagFlashTimer = null;
+        updateDiagnostic();
+    }, 3000);
+}
+
+// ===================== МОДАЛЬНЫЕ ОКНА: ФОКУС И ESCAPE =====================
+let lastFocusedBeforeModal = null;
+
+function openModal(overlay, returnFocusEl = null) {
+    if (overlay.classList.contains('show')) return;
+    lastFocusedBeforeModal = returnFocusEl || document.activeElement;
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    const auto = overlay.querySelector('[data-autofocus]');
+    if (auto) {
+        setTimeout(() => {
+            if (overlay.classList.contains('show')) auto.focus({ preventScroll: true });
+        }, 30);
+    }
+}
+
+function closeModal(overlay) {
+    if (!overlay.classList.contains('show')) return;
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+        lastFocusedBeforeModal.focus({ preventScroll: true });
+    }
+    lastFocusedBeforeModal = null;
+}
+
+// Удержание фокуса внутри открытого диалога
+['settingsOverlay', 'chakraOnlyOverlay', 'chladniOverlay'].forEach(id => {
+    const overlay = $(id);
+    overlay.addEventListener('keydown', e => {
+        if (e.key !== 'Tab') return;
+        // getClientRects() вместо offsetParent: у position:fixed кнопок (например, «← Назад»
+        // в полноэкранном узоре) offsetParent равен null, хотя они видимы и доступны с клавиатуры
+        const focusables = [...overlay.querySelectorAll('button, select, input, [tabindex]')]
+            .filter(el => !el.disabled && el.tabIndex !== -1 && el.getClientRects().length > 0);
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!overlay.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    });
+});
+
+// ===================== СПРАВКА =====================
+let activeHelpKey = null;
+
+function openParamHelp(key, triggerBtn) {
+    const info = PARAM_HELP[key];
+    if (!info) return;
+    if (activeHelpKey === key && $('paramHelpCard').classList.contains('show')) {
+        closeParamHelp();
+        return;
+    }
+    activeHelpKey = key;
+    document.querySelectorAll('.help-btn').forEach(btn => btn.classList.remove('active'));
+    if (triggerBtn) triggerBtn.classList.add('active');
+    $('paramHelpTitle').textContent = info.title;
+    $('paramHelpBody').textContent = info.body;
+    $('paramHelpRec').textContent = info.rec;
+    const card = $('paramHelpCard');
+    card.classList.add('show');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeParamHelp() {
+    activeHelpKey = null;
+    $('paramHelpCard').classList.remove('show');
+    document.querySelectorAll('.help-btn').forEach(btn => btn.classList.remove('active'));
+}
+
+// ===================== ПОЛЗУНКИ, СЕЛЕКТЫ, ЧЕКБОКСЫ =====================
 function bindRange(id, key) {
     const el = $(id);
-    const update = e => {
-        displaySettings[key] = Number(e.target.value) || 0;
+    const update = () => {
+        const [min, max] = SETTINGS_LIMITS[key];
+        settings[key] = clamp(Number(el.value) || 0, min, max);
         syncSettingsUI();
-        saveDisplaySettings();
+        saveSettings();
     };
     el.addEventListener('input', update);
     el.addEventListener('change', update);
     el.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
 }
+
 bindRange('chakraColRatioSlider', 'chakraColRatio');
 bindRange('freqSmoothSlider', 'freqSmoothMs');
 bindRange('freqDelaySlider', 'freqDelayMs');
 bindRange('chakraDelaySlider', 'chakraDelayMs');
 bindRange('chakraHoldSlider', 'chakraHoldMs');
 
+$('bowlTolerance').addEventListener('change', e => {
+    settings.tolerance = Number(e.target.value) || DEFAULT_SETTINGS.tolerance;
+    saveSettings();
+});
+
+$('bowlFFT').addEventListener('change', e => {
+    settings.fftSize = Number(e.target.value) || DEFAULT_SETTINGS.fftSize;
+    saveSettings();
+    applyAnalyserSettings(); // применяется сразу, без перезапуска
+    updateDiagnostic();
+});
+
+$('bowlRange').addEventListener('change', e => {
+    settings.rangeHz = Number(e.target.value) || DEFAULT_SETTINGS.rangeHz;
+    saveSettings();
+    targetsDirty = true;
+    lastDashboardSignature = '';
+    updateDurationDashboard(true);
+    updateDiagnostic();
+});
+
+['scanDatabase', 'scanChakras', 'glowChakras'].forEach(id => {
+    $(id).addEventListener('change', e => {
+        settings[id] = e.target.checked;
+        saveSettings();
+        if (id === 'glowChakras' && !e.target.checked) clearChakraGlow();
+        targetsDirty = true;
+        lastDashboardSignature = '';
+        updateDurationDashboard(true);
+        updateDiagnostic();
+    });
+});
+
+$('resetDefaultsBtn').addEventListener('click', () => {
+    settings = { ...DEFAULT_SETTINGS };
+    try {
+        localStorage.removeItem(SETTINGS_KEY);
+        localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    } catch (err) {}
+    syncSettingsUI();
+    applyAnalyserSettings();
+    clearChakraGlow();
+    applyVizPattern(true);
+    applyVizMode(true);
+    applyChladniPalette();
+    targetsDirty = true;
+    lastDashboardSignature = '';
+    updateDurationDashboard(true);
+    updateDiagnostic();
+});
+
+// ===================== КНОПКИ И ОВЕРЛЕИ =====================
 document.querySelectorAll('.help-btn[data-help]').forEach(btn => {
     btn.addEventListener('click', e => {
         e.preventDefault();
@@ -1694,43 +3690,84 @@ document.querySelectorAll('.help-btn[data-help]').forEach(btn => {
     });
 });
 $('closeParamHelpBtn').addEventListener('click', closeParamHelp);
+
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-        hideTooltip();
-        if ($('paramHelpCard').classList.contains('show')) closeParamHelp();
-        else if ($('settingsOverlay').classList.contains('show')) $('settingsOverlay').classList.remove('show');
-    }
+    if (e.key !== 'Escape') return;
+    if ($('paramHelpCard').classList.contains('show')) { closeParamHelp(); return; }
+    if ($('chakraOnlyOverlay').classList.contains('show')) { closeModal($('chakraOnlyOverlay')); return; }
+    if ($('chladniOverlay').classList.contains('show')) { closeChladniOverlay(); return; }
+    if ($('settingsOverlay').classList.contains('show')) { closeParamHelp(); closeModal($('settingsOverlay')); return; }
+    hideTooltip();
 });
 
-$('resetDefaultsBtn').addEventListener('click', resetDisplaySettingsToDefault);
 $('startBtn').addEventListener('click', startMic);
-$('pauseBtn').addEventListener('click', stopAll);
+$('pauseBtn').addEventListener('click', togglePause);
 $('resetBtn').addEventListener('click', resetAll);
-$('chakraOnlyBtn').addEventListener('click', () => $('chakraOnlyOverlay').classList.add('show'));
-$('chakraCardFullscreenBtn').addEventListener('click', () => $('chakraOnlyOverlay').classList.add('show'));
-$('exitChakraOnlyBtn').addEventListener('click', () => $('chakraOnlyOverlay').classList.remove('show'));
-$('settingsBtn').addEventListener('click', () => $('settingsOverlay').classList.add('show'));
+
+$('chakraOnlyBtn').addEventListener('click', () => openModal($('chakraOnlyOverlay'), $('chakraOnlyBtn')));
+$('chakraCardFullscreenBtn').addEventListener('click', openFullscreenViz);
+$('exitChakraOnlyBtn').addEventListener('click', () => closeModal($('chakraOnlyOverlay')));
+
+$('settingsBtn').addEventListener('click', () => openModal($('settingsOverlay'), $('settingsBtn')));
 $('closeSettingsBtn').addEventListener('click', () => {
     closeParamHelp();
-    $('settingsOverlay').classList.remove('show');
+    closeModal($('settingsOverlay'));
 });
 $('settingsOverlay').addEventListener('click', e => {
     if (e.target === $('settingsOverlay')) {
         closeParamHelp();
-        $('settingsOverlay').classList.remove('show');
+        closeModal($('settingsOverlay'));
     }
 });
-$('exportBowlCSV').addEventListener('click', () => {
-    const rows = [['Время','Тип','Название','Цель, Гц','Измерено, Гц','Уровень'], ...log.map(x => [x.time, x.kind, x.label, x.target, x.measured, x.level])];
-    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'frequency-studio-log.csv'; a.click(); URL.revokeObjectURL(url);
-});
-$('clearBowlLog').addEventListener('click', () => { log = []; loggedKeys.clear(); });
 
-window.addEventListener('DOMContentLoaded', () => {
-    startMic();
+$('exportBowlCSV').addEventListener('click', () => {
+    if (!log.length) {
+        flashDiag('Журнал пуст — экспортировать нечего');
+        return;
+    }
+    const rows = [
+        ['Время', 'Тип', 'Название', 'Цель, Гц', 'Измерено, Гц', 'Уровень, %'],
+        ...log.map(x => [x.time, x.kind, x.label, x.target, x.measured, x.level])
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'frequency-studio-log.csv';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2000);
+    flashDiag(`Экспортировано записей: ${log.length}`);
 });
+
+$('clearBowlLog').addEventListener('click', () => {
+    if (!log.length) {
+        flashDiag('Журнал уже пуст');
+        return;
+    }
+    if (!window.confirm('Очистить журнал найденных частот?')) return;
+    log = [];
+    loggedKeys.clear();
+    flashDiag('Журнал очищен');
+});
+
+// ===================== ИНИЦИАЛИЗАЦИЯ =====================
+renderChakraNodes('chakraColumn', 'chakraNode', chakraEls.main);
+renderChakraNodes('chakraOnlyColumn', 'chakraOnlyNode', chakraEls.full);
+bindRankingTooltips('favorableDurationRanking');
+syncSettingsUI();
+applyVizMode();
+applyChladniPalette();
+updateButtons();
+updateDurationDashboard(true);
+updateTimer(true);
+updateDiagnostic();
+
+// Программа сразу начинает работать при открытии: пробуем включить микрофон без нажатий.
+// Если браузер запретит автозапуск (нет разрешения / нужен жест), появится подсказка,
+// а кнопка «СТАРТ» запустит анализ вручную.
+startMic();
 </script>
 </body>
 </html>
