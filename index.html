@@ -602,7 +602,12 @@
             pointer-events: none;
         }
         .chladni-overlay .chladni-pattern-badge::after { right: 9px; font-size: .64rem; }
-        .chladni-pattern-select option { background: #0d1225; color: #eaf2ff; }
+        .chladni-pattern-select option { background-color: #0d1225; color: #eaf2ff; opacity: 1; }
+        .chladni-pattern-select:disabled { opacity: 1; }
+        .chladni-color-badge { pointer-events: auto; padding: 0; }
+        .chladni-color-select { -webkit-appearance: none; appearance: none; display: block; max-width: 118px; background: transparent; border: 0; color: #d6faff; font: inherit; font-weight: 700; padding: 3px 7px; cursor: pointer; outline: none; }
+        .chladni-color-select option { background: #0d1225; color: #eaf2ff; }
+        .chladni-overlay .chladni-color-select { padding: 5px 9px; max-width: 150px; }
 
         /* Сетка узоров в настройках (9 вариантов, как на cymavis.com) */
         .viz-pattern-block { display: flex; flex-direction: column; gap: 6px; }
@@ -998,6 +1003,7 @@
             <div class="chladni-hud-top">
                 <span class="chladni-badge chladni-freq" id="chladniFullFreq">— Гц</span>
                 <span class="chladni-badge chladni-pattern-badge"><select id="chladniFullPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
+                <span class="chladni-badge chladni-color-badge"><select id="chladniFullColorSelect" class="chladni-color-select" aria-label="Цвет узора" title="Выбрать цвет"></select></span>
             </div>
             <div class="chladni-hud-bottom">
                 <span class="chladni-badge chladni-status" id="chladniFullStatus">Узор ждёт звук</span>
@@ -1050,6 +1056,7 @@
                         <div class="chladni-hud-top">
                             <span class="chladni-badge chladni-freq" id="chladniFreq">— Гц</span>
                             <span class="chladni-badge chladni-pattern-badge"><select id="chladniPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
+                            <span class="chladni-badge chladni-color-badge"><select id="chladniColorSelect" class="chladni-color-select" aria-label="Цвет узора" title="Выбрать цвет"></select></span>
                         </div>
                         <div class="chladni-hud-bottom">
                             <span class="chladni-badge chladni-status" id="chladniStatus">Узор ждёт звук</span>
@@ -1101,8 +1108,8 @@
                     <label for="chakraColRatioSlider">Ширина колонки чакр (%):</label>
                     <button type="button" class="help-btn" data-help="chakraColRatio" aria-label="Справка: Ширина колонки чакр">?</button>
                 </span>
-                <input type="range" id="chakraColRatioSlider" min="20" max="85" value="56" step="1">
-                <span class="smooth-val" id="chakraColRatioValue">56%</span>
+                <input type="range" id="chakraColRatioSlider" min="20" max="85" value="70" step="1">
+                <span class="smooth-val" id="chakraColRatioValue">70%</span>
             </div>
             <div class="smooth-note">Меньше = шире списки топ-5 · больше = шире колонка с 7 чакрами (на широких экранах и в режиме «Топ-5 справа»)</div>
             <div class="top5-side-block">
@@ -1159,6 +1166,43 @@
                 <span class="smooth-val" id="chakraHoldValue">500</span>
             </div>
             <div class="smooth-note">Задержка отсекает случайные вспышки · удержание убирает дрожание при провалах</div>
+        </div>
+
+        <div class="smooth-box">
+            <div class="smooth-box-title">Визуализация Хладни · настройка движения</div>
+            <div class="smooth-row">
+                <span class="smooth-label">
+                    <label for="chladniSmoothSlider">Плавность перестройки (мс):</label>
+                    <button type="button" class="help-btn" data-help="chladniSmooth" aria-label="Справка: Плавность перестройки фигур">?</button>
+                </span>
+                <input type="range" id="chladniSmoothSlider" min="0" max="1500" value="260" step="20">
+                <span class="smooth-val" id="chladniSmoothValue">260</span>
+            </div>
+            <div class="smooth-row">
+                <span class="smooth-label">
+                    <label for="chladniDelaySlider">Задержка смены фигуры (мс):</label>
+                    <button type="button" class="help-btn" data-help="chladniDelay" aria-label="Справка: Задержка смены фигуры">?</button>
+                </span>
+                <input type="range" id="chladniDelaySlider" min="0" max="1500" value="300" step="20">
+                <span class="smooth-val" id="chladniDelayValue">180</span>
+            </div>
+            <div class="smooth-row">
+                <span class="smooth-label">
+                    <label for="chladniHoldSlider">Удержание узора при провале сигнала (мс):</label>
+                    <button type="button" class="help-btn" data-help="chladniHold" aria-label="Справка: Удержание узора">?</button>
+                </span>
+                <input type="range" id="chladniHoldSlider" min="0" max="5000" value="1200" step="100">
+                <span class="smooth-val" id="chladniHoldValue">1200</span>
+            </div>
+            <div class="smooth-row">
+                <span class="smooth-label">
+                    <label for="chladniSpeedSlider">Скорость движения частиц (%):</label>
+                    <button type="button" class="help-btn" data-help="chladniSpeed" aria-label="Справка: Скорость движения частиц">?</button>
+                </span>
+                <input type="range" id="chladniSpeedSlider" min="25" max="250" value="100" step="5">
+                <span class="smooth-val" id="chladniSpeedValue">100</span>
+            </div>
+            <div class="smooth-note">Плавность сглаживает переход частоты · задержка фильтрует быстрые переключения · скорость меняет темп движения частиц.</div>
         </div>
 
         <div class="smooth-box">
@@ -1321,6 +1365,26 @@ const PARAM_HELP = {
         title: 'Удержание свечения (мс)',
         body: 'Продолжает подсвечивать чакру после краткого провала громкости, чтобы индикатор не мигал при затухании чаши.',
         rec: 'Рекомендуется: 400–600 мс (по умолчанию 500). Увеличьте, если чаша звучит волнами.'
+    },
+    chladniSmooth: {
+        title: 'Плавность перестройки фигур (мс)',
+        body: 'Время, за которое визуализация плавно догоняет новую частоту. Низкое значение даёт быстрый отклик, высокое — более мягкое движение и спокойную смену рисунка.',
+        rec: 'Рекомендуется: 200–400 мс. Для максимально быстрого отклика поставьте 0–100 мс.'
+    },
+    chladniDelay: {
+        title: 'Задержка смены фигуры (мс)',
+        body: 'Новая форма узора должна продержаться указанное время, прежде чем частицы начнут перестраиваться. Это фильтрует краткие скачки частоты и делает переходы спокойнее.',
+        rec: 'Рекомендуется: 100–250 мс. Если хотите реагировать на каждый быстрый скачок, установите 0 мс.'
+    },
+    chladniHold: {
+        title: 'Удержание узора при провале сигнала (мс)',
+        body: 'Защищает текущую форму от кратких пропусков анализа. При отсутствии подходящей частоты визуализация продолжает показывать последний узор; по истечении времени удержания она не гаснет, а остаётся на последней корректной частоте.',
+        rec: 'Рекомендуется: 800–1500 мс для звучания чаш и музыки с паузами.'
+    },
+    chladniSpeed: {
+        title: 'Скорость движения частиц (%)',
+        body: 'Меняет скорость физической симуляции частиц. Значение 100% соответствует обычной скорости; меньше — медленнее и спокойнее, больше — быстрее.',
+        rec: 'Рекомендуется: 70–120%. На телефоне при высокой нагрузке можно уменьшить скорость.'
     },
     tolerance: {
         title: 'Допуск совпадения (± Гц)',
@@ -1821,32 +1885,41 @@ function medianOf(buf, len) {
 }
 
 // ===================== НАСТРОЙКИ (сохраняются все, с валидацией) =====================
-const SETTINGS_KEY = 'frequencyStudioSettingsV2';
+const SETTINGS_KEY = 'frequencyStudioSettingsV3';
+const PREVIOUS_SETTINGS_KEY = 'frequencyStudioSettingsV2';
 const LEGACY_SETTINGS_KEY = 'frequencyStudioDisplaySettings';
 
 const DEFAULT_SETTINGS = {
-    chakraColRatio: 56,
+    chakraColRatio: 70,
     freqSmoothMs: 180,
     freqDelayMs: 130,
     chakraDelayMs: 0,
     chakraHoldMs: 500,
+    chladniSmoothMs: 260,
+    chladniDelayMs: 300,
+    chladniHoldMs: 1200,
+    chladniSpeed: 100,
     tolerance: 5,
     fftSize: 8192,
     rangeHz: 5000,
     scanDatabase: true,
     scanChakras: true,
     glowChakras: true,
-    vizMode: 'chakras',
+    vizMode: 'chladni',
     vizPattern: 'chladni',
-    chladniPalette: 'rainbow',
-    top5Side: 'auto'
+    chladniPalette: 'cyan',
+    top5Side: 'right'
 };
 const SETTINGS_LIMITS = {
     chakraColRatio: [20, 85],
     freqSmoothMs: [0, 500],
     freqDelayMs: [0, 1000],
     chakraDelayMs: [0, 1500],
-    chakraHoldMs: [0, 2000]
+    chakraHoldMs: [0, 2000],
+    chladniSmoothMs: [0, 1500],
+    chladniDelayMs: [0, 1500],
+    chladniHoldMs: [0, 5000],
+    chladniSpeed: [25, 250]
 };
 const SETTINGS_ALLOWED = {
     tolerance: [1, 3, 5, 10, 20],
@@ -1879,8 +1952,21 @@ function loadSettings() {
     try {
         const stored = localStorage.getItem(SETTINGS_KEY);
         if (stored) return sanitizeSettings(JSON.parse(stored));
-        const legacy = localStorage.getItem(LEGACY_SETTINGS_KEY);
-        if (legacy) return sanitizeSettings(JSON.parse(legacy));
+
+        // Однократный переход со старой версии: сохраняем все прежние настройки,
+        // но применяем запрошенные новые стартовые параметры визуализации.
+        const previous = localStorage.getItem(PREVIOUS_SETTINGS_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
+        if (previous) {
+            const migrated = sanitizeSettings(JSON.parse(previous));
+            migrated.chakraColRatio = DEFAULT_SETTINGS.chakraColRatio;
+            migrated.chladniDelayMs = DEFAULT_SETTINGS.chladniDelayMs;
+            migrated.vizMode = DEFAULT_SETTINGS.vizMode;
+            migrated.vizPattern = DEFAULT_SETTINGS.vizPattern;
+            migrated.chladniPalette = DEFAULT_SETTINGS.chladniPalette;
+            migrated.top5Side = DEFAULT_SETTINGS.top5Side;
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(migrated));
+            return migrated;
+        }
     } catch (err) {
         console.warn('Не удалось прочитать настройки:', err);
     }
@@ -1912,6 +1998,14 @@ function syncSettingsUI() {
     $('chakraDelayValue').textContent = settings.chakraDelayMs;
     $('chakraHoldSlider').value = settings.chakraHoldMs;
     $('chakraHoldValue').textContent = settings.chakraHoldMs;
+    $('chladniSmoothSlider').value = settings.chladniSmoothMs;
+    $('chladniSmoothValue').textContent = settings.chladniSmoothMs;
+    $('chladniDelaySlider').value = settings.chladniDelayMs;
+    $('chladniDelayValue').textContent = settings.chladniDelayMs;
+    $('chladniHoldSlider').value = settings.chladniHoldMs;
+    $('chladniHoldValue').textContent = settings.chladniHoldMs;
+    $('chladniSpeedSlider').value = settings.chladniSpeed;
+    $('chladniSpeedValue').textContent = settings.chladniSpeed;
 
     $('bowlTolerance').value = String(settings.tolerance);
     $('bowlFFT').value = String(settings.fftSize);
@@ -1921,6 +2015,7 @@ function syncSettingsUI() {
     $('glowChakras').checked = settings.glowChakras;
     $('vizMode').value = settings.vizMode;
     $('chladniPalette').value = settings.chladniPalette;
+    if (typeof syncChladniColorSelects === 'function') syncChladniColorSelects();
     if (typeof syncVizPatternUI === 'function') syncVizPatternUI();
     if (typeof applyTop5SideUI === 'function') applyTop5SideUI();
 }
@@ -2660,7 +2755,15 @@ document.addEventListener('visibilitychange', () => {
     } else if (pausedByHidden && paused && !isRunning && !isStarting) {
         pausedByHidden = false;
         startMic();
+    } else if (isRunning) {
+        // Некоторые Android WebView сбрасывают Screen Wake Lock при смене видимости.
+        acquireWakeLock();
     }
+});
+
+// Повторный запрос блокировки сна при восстановлении окна/приложения.
+window.addEventListener('focus', () => {
+    if (isRunning && !document.hidden) acquireWakeLock();
 });
 
 // При закрытии/уходе со страницы обязательно отпускаем микрофон
@@ -3420,32 +3523,101 @@ const CHLADNI_HUD_IDS = {
     main: { freq: 'chladniFreq', mode: 'chladniPatternSelect', status: 'chladniStatus', amp: 'chladniAmp', bar: 'chladniAmpBar' },
     full: { freq: 'chladniFullFreq', mode: 'chladniFullPatternSelect', status: 'chladniFullStatus', amp: 'chladniFullAmp', bar: 'chladniFullAmpBar' }
 };
+const CHLADNI_COLOR_SELECT_IDS = { main: 'chladniColorSelect', full: 'chladniFullColorSelect' };
+const CHLADNI_COLOR_OPTIONS = [
+    ['cyan', 'Неон · циан'], ['rainbow', 'Радуга'], ['gold', 'Золото'], ['fire', 'Огонь'],
+    ['earth', 'Земля'], ['white', 'Белый лёд'], ['fade', 'Закат · розовый'], ['spread', 'Спектр'],
+    ['split', 'Синий / оранжевый'], ['fan', 'Веер'], ['ripples', 'Волны'], ['comet', 'Комета']
+];
+function syncChladniColorSelects() {
+    for (const id of Object.values(CHLADNI_COLOR_SELECT_IDS)) {
+        const select = $(id);
+        if (select && select.value !== settings.chladniPalette) select.value = settings.chladniPalette;
+    }
+}
+function setChladniPalette(value) {
+    const next = CHLADNI_PALETTES[value] ? value : 'cyan';
+    settings.chladniPalette = next;
+    saveSettings();
+    $('chladniPalette').value = next;
+    syncChladniColorSelects();
+    applyChladniPalette();
+}
 
 // ---------- Состояние визуализации и связь с анализатором ----------
 const chladniState = {
     targetFreq: 0,   // доминирующая частота (20..5000) для движка
     shownFreq: 0,    // реальная измеренная частота для HUD
     targetAmp: 0,    // целевая амплитуда «вибрации» (0..1)
-    lastPeakAt: 0
+    lastPeakAt: 0,
+    lastSignalAt: 0,
+    lastSignalFreq: 0,
+    candidateFreq: 0,
+    candidateSince: 0,
+    lastUpdateAt: 0
 };
 const chladniViews = { main: null, full: null };
 let chladniRaf = null;
 let chladniLastTs = 0;
-// Сколько миллисекунд без нового пика визуализация продолжает «слышать» последний сигнал:
-// короткие провалы громкости между вдохами/ударами чаши не должны гасить и останавливать узор
-const CHLADNI_SIGNAL_HOLD_MS = 1600;
-
-// Вызывается из analyzeFrame() на каждом кадре анализа
+// Пока открыт список выбора узора, фиксируем последний кадр визуализации.
+// Микрофон и анализ частот продолжают работать независимо.
+let chladniPatternPickerOpen = false;
+// Визуализация не зависит от того, смог ли детектор выделить отдельный пик.
+// Каждый кадр используем текущий FFT-спектр; при кратковременном провале держим
+// последнюю частоту, но никогда не запускаем таймер затухания.
 function updateChladniSignal(dominant, nowPerf) {
-    if (dominant && dominant.freq > 20) {
-        const lvl = clamp((Number(dominant.level) || 0) / 100, 0, 1);
-        chladniState.targetFreq = clamp(dominant.freq, 20, 5000);
-        chladniState.shownFreq = dominant.freq;
-        chladniState.targetAmp = 0.35 + 0.65 * lvl;
-        chladniState.lastPeakAt = nowPerf;
+    const hasDominant = !!(dominant && Number.isFinite(dominant.freq) && dominant.freq > 20);
+    let freq = hasDominant ? dominant.freq : 0;
+    let levelDb = dominant && Number.isFinite(dominant.db) ? dominant.db : -100;
+
+    // Резервный источник — самый сильный bin текущего спектра микрофона.
+    // Он работает даже тогда, когда getPeaks() отбрасывает сигнал порогом/проверкой пика.
+    if ((!freq || !Number.isFinite(freq)) && freqDb && audioCtx && hzPerBin > 0) {
+        const maxHz = Math.min(Number(settings.rangeHz) || 5000, 5000, audioCtx.sampleRate / 2 - hzPerBin);
+        const lo = Math.max(2, Math.ceil(20 / hzPerBin));
+        const hi = Math.min(freqDb.length - 1, Math.floor(maxHz / hzPerBin));
+        let bestBin = -1, bestDb = -Infinity;
+        for (let i = lo; i <= hi; i++) {
+            const value = freqDb[i];
+            if (Number.isFinite(value) && value > bestDb) {
+                bestDb = value;
+                bestBin = i;
+            }
+        }
+        if (bestBin >= 0) {
+            freq = bestBin * hzPerBin;
+            levelDb = bestDb;
+        }
     }
-    // Нет пика в этом кадре — не обнуляем цель: последняя частота и амплитуда удерживаются,
-    // пока не истечёт окно CHLADNI_SIGNAL_HOLD_MS (см. chladniTick / updateChladniHud)
+
+    const holdMs = Math.max(0, Number(settings.chladniHoldMs) || 0);
+    if (!hasDominant && chladniState.lastSignalFreq > 20 &&
+        nowPerf - chladniState.lastSignalAt <= holdMs) {
+        // Краткий провал детектора: удерживаем последнюю уверенно найденную частоту.
+        freq = chladniState.lastSignalFreq;
+    } else if (hasDominant) {
+        chladniState.lastSignalFreq = freq;
+        chladniState.lastSignalAt = nowPerf;
+    }
+
+    if (freq > 20 && Number.isFinite(freq)) {
+        // Плавно следим за изменениями спектра, не привязываясь к накопленным пикам.
+        const previous = chladniState.targetFreq > 20 ? chladniState.targetFreq : freq;
+        const smoothMs = Math.max(0, Number(settings.chladniSmoothMs) || 0);
+        const elapsed = chladniState.lastUpdateAt ? Math.max(1, nowPerf - chladniState.lastUpdateAt) : 16;
+        const alpha = smoothMs <= 0 ? 1 : 1 - Math.exp(-elapsed / smoothMs);
+        chladniState.targetFreq = clamp(previous + (freq - previous) * alpha, 20, 5000);
+        chladniState.shownFreq = freq;
+        chladniState.lastUpdateAt = nowPerf;
+        // Постоянный минимальный уровень не позволяет частицам «схлопываться».
+        const signal = clamp((levelDb + 100) / 65, 0, 1);
+        chladniState.targetAmp = 0.55 + 0.45 * signal;
+        chladniState.lastPeakAt = nowPerf;
+    } else {
+        // Даже при тишине/провале детектора оставляем последний узор видимым.
+        if (!(chladniState.targetFreq > 20)) chladniState.targetFreq = CHLADNI_DEFAULT_FREQ;
+        if (!(chladniState.targetAmp > 0)) chladniState.targetAmp = 0.55;
+    }
 }
 
 function resetChladniState() {
@@ -3453,6 +3625,11 @@ function resetChladniState() {
     chladniState.shownFreq = 0;
     chladniState.targetAmp = 0;
     chladniState.lastPeakAt = 0;
+    chladniState.lastSignalAt = 0;
+    chladniState.lastSignalFreq = 0;
+    chladniState.candidateFreq = 0;
+    chladniState.candidateSince = 0;
+    chladniState.lastUpdateAt = 0;
     for (const key of ['main', 'full']) {
         const v = chladniViews[key];
         if (v) {
@@ -3469,7 +3646,7 @@ function getChladniView(key) {
     if (!canvas) return null;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    const view = { key, canvas, ctx, engine: new CymaEngine(), cssW: 0, cssH: 0, dpr: 0, acc: 0, needsSettle: true };
+    const view = { key, canvas, ctx, engine: new CymaEngine(), cssW: 0, cssH: 0, dpr: 0, acc: 0, needsSettle: true, pendingFigure: null, pendingSince: 0 };
     view.engine.setPalette(settings.chladniPalette);
     view.engine.setTuningMode(settings.vizPattern);
     chladniViews[key] = view;
@@ -3536,9 +3713,8 @@ function updateChladniHud(view) {
 
     let status;
     if (isRunning) {
-        const alive = chladniState.targetAmp > 0 && chladniState.targetFreq > 20
-            && (performance.now() - chladniState.lastPeakAt < CHLADNI_SIGNAL_HOLD_MS);
-        status = alive ? 'Звук строит узор' : 'Слушаю микрофон…';
+        status = chladniState.targetFreq > 20
+            ? 'Звук анализируется · узор обновляется' : 'Ожидание сигнала';
     } else if (paused) {
         status = 'Пауза · нажмите «Продолжить»';
     } else {
@@ -3560,6 +3736,9 @@ function chladniTick(ts) {
     try {
         const views = getActiveChladniViews();
         if (!views.length) { chladniLastTs = 0; return; }
+        // Нативный список вариантов должен оставаться читаемым и неподвижным:
+        // не обновляем холст и не меняем подписи до закрытия списка.
+        if (chladniPatternPickerOpen) { chladniLastTs = 0; return; }
         if (!isRunning) {
             // Пауза / остановка: рисуем один статичный кадр и выходим из цикла
             for (const view of views) drawChladniStatic(view, false);
@@ -3569,40 +3748,68 @@ function chladniTick(ts) {
         const dt = chladniLastTs ? Math.min(0.1, Math.max(0, (ts - chladniLastTs) / 1000)) : 1 / 60;
         chladniLastTs = ts;
         const nowPerf = performance.now();
-        const alive = chladniState.targetFreq > 20 && chladniState.targetAmp > 0
-            && (nowPerf - chladniState.lastPeakAt < CHLADNI_SIGNAL_HOLD_MS);
-        const targetAmp = alive ? chladniState.targetAmp : 0;
+        const alive = chladniState.targetFreq > 20;
+        const targetAmp = alive ? Math.max(0.55, chladniState.targetAmp) : 0.55;
 
         for (const view of views) {
             resizeChladniView(view);
             if (!view.cssW) continue;
             view.needsSettle = false;
             const eng = view.engine;
-            if (alive) eng.setFrequency(chladniState.targetFreq, 0.18);
-            // Быстрый отклик на звук, но плавное затухание при паузах: узор не «схлопывается» в ноль
-            const rate = targetAmp > eng.amplitude ? 8.5 : 0.9;
+            if (alive) {
+                const candidate = chladniState.targetFreq;
+                const modeCount = vizFigureCount(eng.tuningMode);
+                const candidateFigure = modeCount
+                    ? vizFigureIndex(candidate, eng.figure, modeCount)
+                    : vizDiscreteKey(eng.tuningMode, clamp(candidate, 20, 5000));
+
+                // Пока номер фигуры не меняется, частоту обновляем без встряски частиц.
+                // Новую фигуру принимаем только после заданной пользователем задержки.
+                if (candidateFigure === eng.figure) {
+                    eng.frequency = candidate;
+                    view.pendingFigure = null;
+                    view.pendingSince = 0;
+                } else {
+                    if (view.pendingFigure !== candidateFigure) {
+                        view.pendingFigure = candidateFigure;
+                        view.pendingSince = nowPerf;
+                    }
+                    const delayMs = Math.max(0, Number(settings.chladniDelayMs) || 0);
+                    if (delayMs === 0 || nowPerf - view.pendingSince >= delayMs) {
+                        eng.setFrequency(candidate, 0.18);
+                        view.pendingFigure = null;
+                        view.pendingSince = 0;
+                    } else {
+                        // Текущая форма остаётся видимой, пока новая частота подтверждается.
+                        eng.frequency = candidate;
+                    }
+                }
+            }
+            // Амплитуда всегда имеет нижний предел: длительная работа не гасит узор.
+            const rate = targetAmp > eng.amplitude ? 8.5 : 3.5;
             const k = 1 - Math.exp(-dt * rate);
             eng.amplitude += (targetAmp - eng.amplitude) * k;
-            if (targetAmp === 0 && eng.amplitude < 0.003) eng.amplitude = 0;
-            // Фиксированный шаг симуляции 1/60 с (не зависит от частоты обновления экрана)
+            eng.amplitude = Math.max(0.5, eng.amplitude);
+            // Скорость симуляции регулируется отдельно от частоты кадров.
+            const speed = clamp((Number(settings.chladniSpeed) || 100) / 100, 0.25, 2.5);
+            const stepSeconds = (1 / 60) / speed;
             view.acc += dt;
             let steps = 0;
-            while (view.acc >= 1 / 60 && steps < 3) {
+            while (view.acc >= stepSeconds && steps < 5) {
                 eng.update();
-                view.acc -= 1 / 60;
+                view.acc -= stepSeconds;
                 steps++;
             }
             if (view.acc > 0.08) view.acc = 0;
-            if (steps > 0) {
-                eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
-                updateChladniHud(view);
-            }
+            // Рисуем каждый кадр RAF, чтобы полотно не оставалось со старым/затухающим следом.
+            eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
+            updateChladniHud(view);
         }
     } catch (err) {
         // Сбой одного кадра не должен обрывать цикл визуализации
         console.warn('Кадр визуализации пропущен:', err);
     } finally {
-        if (isRunning && getActiveChladniViews().length) {
+        if (isRunning && !chladniPatternPickerOpen && getActiveChladniViews().length) {
             chladniRaf = requestAnimationFrame(chladniTick);
         }
     }
@@ -3612,6 +3819,12 @@ function chladniTick(ts) {
 function syncChladniActivity(forceSettle = false) {
     const views = getActiveChladniViews();
     if (!views.length) {
+        if (chladniRaf) { cancelAnimationFrame(chladniRaf); chladniRaf = null; }
+        chladniLastTs = 0;
+        return;
+    }
+    // Не перерисовываем холст, пока пользователь просматривает варианты узора.
+    if (chladniPatternPickerOpen) {
         if (chladniRaf) { cancelAnimationFrame(chladniRaf); chladniRaf = null; }
         chladniLastTs = 0;
         return;
@@ -3785,9 +3998,48 @@ function initPatternSelects() {
             opt.textContent = VIZ_PATTERNS[pattern].label;
             sel.appendChild(opt);
         }
-        sel.addEventListener('change', () => setVizPattern(sel.value));
+        sel.addEventListener('change', () => {
+            setVizPattern(sel.value);
+            // На Android нативный список иногда оставляет select в фокусе после выбора.
+            // Возобновляем анимацию сразу после закрытия системного списка.
+            setTimeout(resumePatternPreview, 180);
+        });
+        const freezePatternPreview = () => {
+            chladniPatternPickerOpen = true;
+            if (chladniRaf) { cancelAnimationFrame(chladniRaf); chladniRaf = null; }
+            chladniLastTs = 0;
+        };
+        const resumePatternPreview = () => {
+            if (!chladniPatternPickerOpen) return;
+            chladniPatternPickerOpen = false;
+            syncChladniActivity(false);
+        };
+        // focus ловит открытие системного списка на Android; pointerdown — резерв
+        // для браузеров, которые показывают список до события focus.
+        sel.addEventListener('focus', freezePatternPreview);
+        sel.addEventListener('pointerdown', freezePatternPreview);
+        sel.addEventListener('blur', resumePatternPreview);
+        sel.addEventListener('keydown', e => {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+                // blur произойдёт при закрытии нативного списка; запасной выход для desktop.
+                setTimeout(resumePatternPreview, 0);
+            }
+        });
+    }
+    for (const id of Object.values(CHLADNI_COLOR_SELECT_IDS)) {
+        const select = $(id);
+        if (!select) continue;
+        select.innerHTML = '';
+        for (const [value, label] of CHLADNI_COLOR_OPTIONS) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            select.appendChild(option);
+        }
+        select.addEventListener('change', () => setChladniPalette(select.value));
     }
     syncVizPatternUI();
+    syncChladniColorSelects();
 }
 initPatternSelects();
 
@@ -3801,12 +4053,7 @@ $('vizPatternGrid').addEventListener('click', e => {
     setVizPattern(btn.dataset.pattern);
 });
 
-$('chladniPalette').addEventListener('change', e => {
-    const next = CHLADNI_PALETTES[e.target.value] ? e.target.value : 'rainbow';
-    settings.chladniPalette = next;
-    saveSettings();
-    applyChladniPalette();
-});
+$('chladniPalette').addEventListener('change', e => setChladniPalette(e.target.value));
 
 $('exitChladniBtn').addEventListener('click', closeChladniOverlay);
 
@@ -3949,6 +4196,10 @@ bindRange('freqSmoothSlider', 'freqSmoothMs');
 bindRange('freqDelaySlider', 'freqDelayMs');
 bindRange('chakraDelaySlider', 'chakraDelayMs');
 bindRange('chakraHoldSlider', 'chakraHoldMs');
+bindRange('chladniSmoothSlider', 'chladniSmoothMs');
+bindRange('chladniDelaySlider', 'chladniDelayMs');
+bindRange('chladniHoldSlider', 'chladniHoldMs');
+bindRange('chladniSpeedSlider', 'chladniSpeed');
 
 $('bowlTolerance').addEventListener('change', e => {
     settings.tolerance = Number(e.target.value) || DEFAULT_SETTINGS.tolerance;
@@ -3987,6 +4238,7 @@ $('resetDefaultsBtn').addEventListener('click', () => {
     settings = { ...DEFAULT_SETTINGS };
     try {
         localStorage.removeItem(SETTINGS_KEY);
+        localStorage.removeItem(PREVIOUS_SETTINGS_KEY);
         localStorage.removeItem(LEGACY_SETTINGS_KEY);
     } catch (err) {}
     syncSettingsUI();
