@@ -466,13 +466,32 @@
             overflow: hidden;
             background: #030712;
         }
-        .chakra-column.chladni-mode .chladni-panel { display: block; }
+        .chakra-column.chladni-mode .chladni-panel { display: flex; flex-direction: column; }
         .chladni-panel canvas, .chladni-full-wrap canvas {
             display: block;
             width: 100%;
             height: 100%;
             background: #030712;
         }
+        .chladni-panel > canvas { flex: 1 1 0; min-height: 0; height: auto; }
+        .top5-preview-info {
+            display: none;
+            flex: 0 0 auto;
+            padding: 8px 10px;
+            margin: 0 0 5px;
+            border: 1px solid rgba(103, 232, 249, .42);
+            border-radius: 10px;
+            background: linear-gradient(110deg, rgba(18, 42, 66, .96), rgba(31, 25, 65, .94));
+            box-shadow: inset 0 0 18px rgba(103, 232, 249, .06);
+            color: #eaf8ff;
+        }
+        .chladni-panel.has-top5-preview .top5-preview-info { display: block; }
+        .top5-preview-title { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; font-size: .76rem; font-weight: 800; color: #d7fbff; }
+        .top5-preview-title strong { font: 800 .94rem ui-monospace, monospace; color: #fff; }
+        .top5-preview-desc { margin-top: 3px; color: #bdcbe8; font-size: .65rem; line-height: 1.35; }
+        .top5-preview-note { margin-top: 3px; color: #75dff0; font-size: .57rem; font-weight: 700; }
+        .rank-row:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; border-radius: 5px; }
+        .rank-row[data-tip-freq] { cursor: pointer; }
         .chladni-hud {
             position: absolute;
             inset: 0;
@@ -1051,7 +1070,12 @@
             </div>
             <div class="chakra-stage" id="chakraStage">
                 <div class="chladni-panel" id="chladniPanel">
-                    <canvas id="chladniCanvas" role="img" aria-label="Узор из частиц, построенный по доминирующей частоте звука"></canvas>
+                    <div class="top5-preview-info" id="top5PreviewInfo" aria-live="polite">
+                        <div class="top5-preview-title"><span>Выбранная частота из Топ-5:</span><strong id="top5PreviewFreq">— Гц</strong></div>
+                        <div class="top5-preview-desc" id="top5PreviewDesc">Нажмите на частоту в одном из списков Топ-5.</div>
+                        <div class="top5-preview-note" id="top5PreviewNote">Узор временно зафиксирован</div>
+                    </div>
+                    <canvas id="chladniCanvas" role="img" aria-label="Узор из частиц, построенный по выбранной частоте или звуку"></canvas>
                     <div class="chladni-hud">
                         <div class="chladni-hud-top">
                             <span class="chladni-badge chladni-freq" id="chladniFreq">— Гц</span>
@@ -1203,6 +1227,22 @@
                 <span class="smooth-val" id="chladniSpeedValue">100</span>
             </div>
             <div class="smooth-note">Плавность сглаживает переход частоты · задержка фильтрует быстрые переключения · скорость меняет темп движения частиц.</div>
+            <div class="studio-toggle">
+                <span class="studio-toggle-left"><label for="top5ChladniPreview">По нажатию на частоту Топ-5 показывать её узор и описание</label></span>
+                <input type="checkbox" id="top5ChladniPreview" checked>
+            </div>
+            <div class="studio-field">
+                <div class="field-head"><label for="top5PreviewDuration">Сколько показывать выбранный узор</label></div>
+                <select id="top5PreviewDuration">
+                    <option value="1000">1 секунда</option>
+                    <option value="1500">1,5 секунды</option>
+                    <option value="2000">2 секунды</option>
+                    <option value="2500" selected>2,5 секунды</option>
+                    <option value="3000">3 секунды</option>
+                    <option value="4000">4 секунды</option>
+                    <option value="5000">5 секунд</option>
+                </select>
+            </div>
         </div>
 
         <div class="smooth-box">
@@ -1908,7 +1948,9 @@ const DEFAULT_SETTINGS = {
     vizMode: 'chladni',
     vizPattern: 'chladni',
     chladniPalette: 'cyan',
-    top5Side: 'right'
+    top5Side: 'auto',
+    top5ChladniPreview: true,
+    top5PreviewDurationMs: 2500
 };
 const SETTINGS_LIMITS = {
     chakraColRatio: [20, 85],
@@ -1945,6 +1987,8 @@ function sanitizeSettings(raw) {
     if (['chladni', 'grid', 'polar', 'harmonic', 'star', 'spiral', 'hexagonal', 'voronoi', 'lissajous'].includes(raw.vizPattern)) out.vizPattern = raw.vizPattern;
     if (['rainbow', 'cyan', 'gold', 'fire', 'earth', 'white', 'fade', 'spread', 'split', 'fan', 'ripples', 'comet'].includes(raw.chladniPalette)) out.chladniPalette = raw.chladniPalette;
     if (['auto', 'right', 'below'].includes(raw.top5Side)) out.top5Side = raw.top5Side;
+    if (typeof raw.top5ChladniPreview === 'boolean') out.top5ChladniPreview = raw.top5ChladniPreview;
+    if ([1000, 1500, 2000, 2500, 3000, 4000, 5000].includes(Number(raw.top5PreviewDurationMs))) out.top5PreviewDurationMs = Number(raw.top5PreviewDurationMs);
     return out;
 }
 
@@ -2006,6 +2050,8 @@ function syncSettingsUI() {
     $('chladniHoldValue').textContent = settings.chladniHoldMs;
     $('chladniSpeedSlider').value = settings.chladniSpeed;
     $('chladniSpeedValue').textContent = settings.chladniSpeed;
+    $('top5ChladniPreview').checked = settings.top5ChladniPreview;
+    $('top5PreviewDuration').value = String(settings.top5PreviewDurationMs);
 
     $('bowlTolerance').value = String(settings.tolerance);
     $('bowlFFT').value = String(settings.fftSize);
@@ -2311,7 +2357,7 @@ function renderList(elId, entries, emptyText, isTarget) {
     el.innerHTML = top.map((x, i) => {
         const pct = Math.min(100, (x.duration / maxDur) * 100);
         const color = isTarget ? '#ffd36a' : getColorHybrid(x.freq);
-        const tipAttrs = isTarget ? ` data-tip-freq="${x.freq}" role="button" tabindex="0" aria-label="Описание частоты ${x.freq} герц"` : '';
+        const tipAttrs = ` data-tip-freq="${x.freq}" role="button" tabindex="0" aria-label="Показать узор и описание частоты ${x.freq} герц"`;
         return `<div class="rank-row"${tipAttrs}>
             <span class="rank-no">${i + 1}</span>
             <b>${x.freq.toFixed(1)} <small>Гц</small></b>
@@ -2357,7 +2403,11 @@ function bindRankingTooltips(elId) {
     const open = (row, x, y) => {
         const f = Number(row.dataset.tipFreq);
         const desc = FREQ_DATABASE[f] || 'Измеренная частота без описания в списке.';
-        showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, x, y, 'list');
+        if (settings.top5ChladniPreview) {
+            showTop5ChladniPreview(f);
+        } else {
+            showTooltip(`${f} Гц (${freqToNote(f)}): ${desc}`, x, y, 'list');
+        }
     };
     el.addEventListener('click', e => {
         const row = e.target.closest('[data-tip-freq]');
@@ -2711,6 +2761,7 @@ function stopAll() {
 // Сброс: очищает измерения и время. Если анализ шёл или был на паузе — сразу начинает заново
 // (поток ещё жив → продолжаем мгновенно; после паузы → заново берём микрофон).
 function resetAll() {
+    clearTop5ChladniPreview(false);
     const wasRunning = isRunning;
     const shouldRestart = wasRunning || paused;
     if (isRunning) pauseProcessing('user');
@@ -3559,6 +3610,63 @@ const chladniState = {
 const chladniViews = { main: null, full: null };
 let chladniRaf = null;
 let chladniLastTs = 0;
+let top5ChladniPreview = null;
+let top5ChladniPreviewTimer = null;
+
+function clearTop5ChladniPreview(restoreLive = true) {
+    if (top5ChladniPreviewTimer) { clearTimeout(top5ChladniPreviewTimer); top5ChladniPreviewTimer = null; }
+    top5ChladniPreview = null;
+    const panel = $('chladniPanel');
+    if (panel) panel.classList.remove('has-top5-preview');
+    if ($('top5PreviewFreq')) setText($('top5PreviewFreq'), '— Гц');
+    if ($('top5PreviewDesc')) setText($('top5PreviewDesc'), 'Нажмите на частоту в одном из списков Топ-5.');
+    if (restoreLive) {
+        const liveFreq = chladniState.targetFreq > 20 ? chladniState.targetFreq : (chladniState.shownFreq > 20 ? chladniState.shownFreq : CHLADNI_DEFAULT_FREQ);
+        for (const key of ['main', 'full']) {
+            const view = chladniViews[key];
+            if (!view) continue;
+            view.engine.preview(clamp(liveFreq, 20, 5000));
+            view.needsSettle = false;
+            view.pendingFigure = null;
+            view.pendingSince = 0;
+        }
+        syncChladniActivity(false);
+    }
+}
+
+function showTop5ChladniPreview(freq) {
+    const selectedFreq = Number(freq);
+    if (!Number.isFinite(selectedFreq) || selectedFreq < 20) return;
+    if (!settings.top5ChladniPreview) return;
+    clearTop5ChladniPreview(false);
+    // Временно переключаем сцену на фигуры Хладни, не останавливая сам анализ микрофона.
+    if (settings.vizMode !== 'chladni') setVizMode('chladni');
+    const panel = $('chladniPanel');
+    const desc = FREQ_DATABASE[selectedFreq] || 'Измеренная частота без отдельного описания в справочнике.';
+    const duration = Number(settings.top5PreviewDurationMs) || 2500;
+    top5ChladniPreview = { freq: selectedFreq, until: performance.now() + duration };
+    panel.classList.add('has-top5-preview');
+    setText($('top5PreviewFreq'), selectedFreq.toFixed(1) + ' Гц');
+    setText($('top5PreviewDesc'), `${freqToNote(selectedFreq)} · ${desc}`);
+    setText($('top5PreviewNote'), `Статичный узор · ${Math.round(duration / 100) / 10} с · анализ микрофона продолжается`);
+
+    // Дожидаемся отображения панели, затем строим чистое статичное превью для выбранной частоты.
+    requestAnimationFrame(() => {
+        const view = getChladniView('main');
+        if (!view || !top5ChladniPreview || top5ChladniPreview.freq !== selectedFreq) return;
+        resizeChladniView(view);
+        if (!view.cssW) return;
+        view.engine.preview(clamp(selectedFreq, 20, 5000));
+        view.needsSettle = false;
+        view.pendingFigure = null;
+        view.pendingSince = 0;
+        view.engine.render(view.ctx, view.cssW, view.cssH, view.dpr);
+        updateChladniHud(view);
+        if (isRunning && !chladniRaf) { chladniLastTs = 0; chladniRaf = requestAnimationFrame(chladniTick); }
+    });
+
+    top5ChladniPreviewTimer = setTimeout(() => clearTop5ChladniPreview(true), duration);
+}
 // Пока открыт список выбора узора, фиксируем последний кадр визуализации.
 // Микрофон и анализ частот продолжают работать независимо.
 let chladniPatternPickerOpen = false;
@@ -3693,8 +3801,9 @@ function updateChladniHud(view) {
     const ids = CHLADNI_HUD_IDS[view.key];
     const eng = view.engine;
     const pattern = eng.tuningMode;
-    const showFreq = (isRunning || paused) && chladniState.shownFreq > 20;
-    setText($(ids.freq), showFreq ? Math.round(chladniState.shownFreq) + ' Гц' : '— Гц');
+    const previewActive = !!top5ChladniPreview;
+    const showFreq = previewActive ? top5ChladniPreview.freq : ((isRunning || paused) && chladniState.shownFreq > 20 ? chladniState.shownFreq : 0);
+    setText($(ids.freq), showFreq > 0 ? Math.round(showFreq) + ' Гц' : '— Гц');
 
     // Бейдж-селект: выбранный пункт показывает текущую фигуру («Хладни · 5:9»),
     // остальные пункты списка — короткие названия узоров
@@ -3712,7 +3821,9 @@ function updateChladniHud(view) {
     if (bar) bar.style.transform = `scaleX(${(pct / 100).toFixed(2)})`;
 
     let status;
-    if (isRunning) {
+    if (previewActive) {
+        status = 'Выбранная частота из Топ-5 · узор зафиксирован';
+    } else if (isRunning) {
         status = chladniState.targetFreq > 20
             ? 'Звук анализируется · узор обновляется' : 'Ожидание сигнала';
     } else if (paused) {
@@ -3756,6 +3867,12 @@ function chladniTick(ts) {
             if (!view.cssW) continue;
             view.needsSettle = false;
             const eng = view.engine;
+            if (top5ChladniPreview) {
+                // На время просмотра выбранной строки не двигаем частицы и не меняем частоту.
+                eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
+                updateChladniHud(view);
+                continue;
+            }
             if (alive) {
                 const candidate = chladniState.targetFreq;
                 const modeCount = vizFigureCount(eng.tuningMode);
@@ -4201,6 +4318,18 @@ bindRange('chladniDelaySlider', 'chladniDelayMs');
 bindRange('chladniHoldSlider', 'chladniHoldMs');
 bindRange('chladniSpeedSlider', 'chladniSpeed');
 
+$('top5ChladniPreview').addEventListener('change', e => {
+    settings.top5ChladniPreview = !!e.target.checked;
+    saveSettings();
+    if (!settings.top5ChladniPreview) clearTop5ChladniPreview(true);
+});
+$('top5PreviewDuration').addEventListener('change', e => {
+    const allowed = [1000, 1500, 2000, 2500, 3000, 4000, 5000];
+    const value = Number(e.target.value);
+    settings.top5PreviewDurationMs = allowed.includes(value) ? value : 2500;
+    saveSettings();
+});
+
 $('bowlTolerance').addEventListener('change', e => {
     settings.tolerance = Number(e.target.value) || DEFAULT_SETTINGS.tolerance;
     saveSettings();
@@ -4327,6 +4456,7 @@ $('clearBowlLog').addEventListener('click', () => {
 // ===================== ИНИЦИАЛИЗАЦИЯ =====================
 renderChakraNodes('chakraStage', 'chakraNode', chakraEls.main);
 renderChakraNodes('chakraOnlyColumn', 'chakraOnlyNode', chakraEls.full);
+bindRankingTooltips('allDurationRanking');
 bindRankingTooltips('favorableDurationRanking');
 syncSettingsUI();
 applyVizMode();
