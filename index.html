@@ -160,13 +160,14 @@
             gap: 10px;
         }
 
-        /* LEFT: CHAKRA COLUMN */
+        /* LEFT: CHAKRA COLUMN (панель кнопок сверху + сцена визуализации) */
         .chakra-column {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: space-evenly;
-            padding: 16px 14px;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 10px;
             height: 100%;
             min-height: 0;
             min-width: 0;
@@ -175,11 +176,22 @@
             border: 1px solid rgba(174,158,255,.24);
             position: relative;
         }
+        .chakra-stage {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            gap: 6px;
+        }
         .chakra-column:before {
             content: '';
             position: absolute;
-            top: 5%;
-            bottom: 5%;
+            top: 58px;
+            bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
             width: 3px;
@@ -189,10 +201,6 @@
             box-shadow: 0 0 14px #9f8aff;
         }
         .chakra-fullscreen-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 2;
             background: rgba(16, 20, 42, .85);
             border: 1px solid rgba(174, 158, 255, .38);
             color: #e6e1ff;
@@ -202,6 +210,7 @@
             font-size: .68rem;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
         }
         .chakra-fullscreen-btn:hover { border-color: var(--accent); }
         .chakra-node {
@@ -370,12 +379,22 @@
             height: clamp(54px, 9.2dvh, 84px);
         }
 
-        /* ВИЗУАЛИЗАЦИЯ: ПЕРЕКЛЮЧАТЕЛЬ «ЧАКРЫ / ФИГУРЫ ХЛАДНИ» */
-        .viz-toggle-btn {
-            position: absolute;
-            top: 10px;
-            left: 10px;
+        /* ВИЗУАЛИЗАЦИЯ: ПАНЕЛЬ КНОПОК НАД УЗОРОМ / ЧАКРАМИ (не перекрывает фигуры) */
+        .viz-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            position: relative;
             z-index: 3;
+            min-width: 0;
+        }
+        .viz-toggle-btn,
+        .chakra-fullscreen-btn,
+        .top5-side-btn {
+            flex: 0 0 auto;
             background: rgba(16, 20, 42, .85);
             border: 1px solid rgba(174, 158, 255, .38);
             color: #e6e1ff;
@@ -385,13 +404,58 @@
             font-size: .68rem;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
             transition: border-color .15s, background-color .15s, color .15s;
         }
-        .viz-toggle-btn:hover { border-color: var(--accent); }
-        .chakra-column.chladni-mode { padding: 8px; align-items: stretch; justify-content: stretch; }
+        .viz-toggle-btn:hover,
+        .chakra-fullscreen-btn:hover,
+        .top5-side-btn:hover { border-color: var(--accent); }
+        .top5-side-btn {
+            border-color: rgba(103, 232, 249, .38);
+            color: #c9f2ff;
+            background: rgba(8, 14, 32, .8);
+            font-size: .62rem;
+            padding: 6px 8px;
+        }
+        .chakra-column.chladni-mode { padding: 8px; }
+        .chakra-column.chladni-mode .chakra-stage { align-items: stretch; justify-content: stretch; }
         .chakra-column.chladni-mode:before { display: none; }
         .chakra-column.chladni-mode .chakra-node { display: none; }
         .chakra-column.chladni-mode .viz-toggle-btn { border-color: rgba(103, 232, 249, .6); color: #d6faff; background: rgba(8, 14, 32, .82); }
+        .chakra-column.chladni-mode .chakra-fullscreen-btn { border-color: rgba(103, 232, 249, .45); color: #d6faff; }
+
+        /* ТОП-5 СПРАВА / СНИЗУ ПО ВЫБОРУ (переключатель в настройках и над визуализацией) */
+        .main-grid.top5-right {
+            grid-template-columns: minmax(0, var(--chakra-col)) minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr);
+        }
+        .main-grid.top5-right .side-rankings {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .main-grid.top5-right .duration-card { flex: 1; }
+        .main-grid.top5-below {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+        .main-grid.top5-below .side-rankings {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px;
+            height: auto;
+            overflow: visible;
+        }
+        .main-grid.top5-below .duration-card { flex: initial; }
+        .top5-side-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(157, 166, 220, .18);
+        }
         .chladni-panel {
             display: none;
             position: relative;
@@ -420,8 +484,8 @@
             pointer-events: none;
             gap: 6px;
         }
-        /* В карточке сверху оставляем место кнопкам «Узоры по звуку» и «Полный экран» */
-        .chladni-panel .chladni-hud { padding: 46px 10px 12px; }
+        /* Кнопки вынесены в панель над узором — HUD прижат к краям пластины */
+        .chladni-panel .chladni-hud { padding: 8px 9px 10px; }
         .chladni-hud-top, .chladni-hud-bottom {
             display: flex;
             align-items: center;
@@ -559,6 +623,29 @@
         .viz-pattern-btn:hover { border-color: rgba(103, 232, 249, .55); color: #eaf9ff; }
         .viz-pattern-btn:focus-visible { outline: 2px solid rgba(103, 232, 249, .85); outline-offset: 1px; }
         .viz-pattern-btn.active {
+            background: rgba(34, 211, 238, .15);
+            border-color: rgba(103, 232, 249, .72);
+            color: #d6faff;
+            box-shadow: inset 0 0 0 1px rgba(103, 232, 249, .22);
+        }
+
+        /* Переключатель расположения карточек Топ-5 (Авто / Справа / Снизу) */
+        .top5-side-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .top5-side-opt {
+            background: #0d1225;
+            color: #cfd6f2;
+            border: 1px solid #3c456c;
+            border-radius: 8px;
+            padding: 8px 6px;
+            min-height: 38px;
+            font-size: .72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s;
+        }
+        .top5-side-opt:hover { border-color: rgba(103, 232, 249, .55); color: #eaf9ff; }
+        .top5-side-opt:focus-visible { outline: 2px solid rgba(103, 232, 249, .85); outline-offset: 1px; }
+        .top5-side-opt.active {
             background: rgba(34, 211, 238, .15);
             border-color: rgba(103, 232, 249, .72);
             color: #d6faff;
@@ -803,17 +890,19 @@
             }
             .readout-bar { padding: 6px 12px; }
             .main-btn { min-height: 36px; padding: 6px 4px; }
-            .chakra-column { padding: 6px 8px; }
-            .chakra-column.chladni-mode { padding: 5px; }
-            .viz-toggle-btn { min-height: 30px; padding: 4px 7px; top: 5px; left: 5px; }
-            .chakra-fullscreen-btn { min-height: 30px; padding: 4px 7px; top: 5px; right: 5px; }
-            .chladni-panel .chladni-hud { padding: 36px 8px 6px; }
+            .chakra-column { padding: 6px 8px; gap: 4px; }
+            .chakra-column.chladni-mode { padding: 4px; }
+            .chakra-column:before { top: 44px; }
+            .viz-toggle-btn, .chakra-fullscreen-btn, .top5-side-btn { min-height: 30px; padding: 4px 7px; }
+            .viz-toggle-btn, .chakra-fullscreen-btn { font-size: .62rem; }
+            .top5-side-btn { font-size: .58rem; }
+            .chladni-panel .chladni-hud { padding: 6px 7px 6px; }
             .chladni-badge { font-size: .56rem; padding: 2px 6px; }
             .chladni-badge.chladni-freq { font-size: .72rem; }
             .chladni-pattern-select { padding: 2px 17px 2px 6px; }
             .chladni-pattern-badge::after { right: 5px; }
             .chladni-overlay .chladni-pattern-select { padding: 4px 22px 4px 8px; }
-            .chakra-node { width: clamp(24px, min(7dvh, 12vw), 56px); height: clamp(24px, min(7dvh, 12vw), 56px); }
+            .chakra-node { width: clamp(20px, min(5.4dvh, 11vw), 52px); height: clamp(20px, min(5.4dvh, 11vw), 52px); }
             .duration-card { padding: 8px 10px; gap: 4px; }
             .rank-row { font-size: .66rem; padding-top: 2px; }
             .rank-row b { font-size: .68rem; }
@@ -834,12 +923,13 @@
             .main-btn { font-size: .64rem; padding: 7px 3px; border-radius: 10px; }
             .readout-bar { padding: 8px 12px; }
             .readout-main small { font-size: .64rem; }
-            .chakra-column { padding: 10px 6px; border-radius: 14px; }
-            .chakra-column.chladni-mode { padding: 6px; }
+            .chakra-column { padding: 8px 6px; border-radius: 14px; gap: 6px; }
+            .chakra-column.chladni-mode { padding: 5px; }
+            .chakra-column:before { top: 50px; bottom: 10px; }
             .chakra-node { width: clamp(26px, min(6.2dvh, 12vw), 64px); height: clamp(26px, min(6.2dvh, 12vw), 64px); }
-            .chakra-fullscreen-btn { padding: 5px 8px; font-size: .62rem; top: 6px; right: 6px; }
-            .viz-toggle-btn { padding: 5px 8px; font-size: .62rem; top: 6px; left: 6px; }
-            .chladni-panel .chladni-hud { padding: 42px 8px 8px; }
+            .chakra-fullscreen-btn, .viz-toggle-btn { padding: 5px 8px; font-size: .62rem; }
+            .top5-side-btn { padding: 5px 7px; font-size: .58rem; }
+            .chladni-panel .chladni-hud { padding: 7px 7px 8px; }
             .chladni-badge { font-size: .58rem; padding: 3px 6px; }
             .chladni-badge.chladni-freq { font-size: .74rem; }
             .chladni-pattern-select { padding: 3px 18px 3px 6px; max-width: 56vw; }
@@ -853,7 +943,8 @@
             .duration-ranking > small { font-size: .62rem; }
         }
 
-        /* Портретный телефон: чакры сверху, две карточки топ-5 рядом снизу */
+        /* Портретный телефон: по умолчанию («Авто») чакры сверху, две карточки топ-5 рядом снизу.
+           Классы .top5-right / .top5-below на .main-grid имеют большую специфичность и переопределяют это. */
         @media (max-width: 640px) and (min-height: 520px) {
             .main-grid {
                 grid-template-columns: 1fr;
@@ -868,6 +959,15 @@
                 overflow: visible;
             }
             .duration-card { flex: initial; }
+        }
+        /* В режиме «Топ-5 справа» на узком экране карточки уже — уменьшаем отступы строк */
+        @media (max-width: 640px) {
+            .main-grid.top5-right .side-rankings { gap: 6px; }
+            .main-grid.top5-right .duration-card { padding: 8px 7px; gap: 4px; border-radius: 12px; }
+            .main-grid.top5-right .duration-label { font-size: .62rem; }
+            .main-grid.top5-right .rank-row { gap: 4px; font-size: .62rem; grid-template-columns: 12px minmax(0, 1fr) auto; }
+            .main-grid.top5-right .rank-row b { font-size: .64rem; }
+            .main-grid.top5-right .rank-time { font-size: .58rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -938,20 +1038,26 @@
 
     <main class="main-grid" id="mainGrid">
         <div class="chakra-column" id="chakraColumn" aria-label="Визуализация: семь чакр или узоры по звуку">
-            <button type="button" class="chakra-fullscreen-btn" id="chakraCardFullscreenBtn" title="Развернуть чакры">⛶ Полный экран</button>
-            <button type="button" class="viz-toggle-btn" id="vizToggleBtn" aria-pressed="false" title="Переключить визуализацию: чакры / узоры по звуку (Хладни и др.)">✦ Узоры по звуку</button>
-            <div class="chladni-panel" id="chladniPanel">
-                <canvas id="chladniCanvas" role="img" aria-label="Узор из частиц, построенный по доминирующей частоте звука"></canvas>
-                <div class="chladni-hud">
-                    <div class="chladni-hud-top">
-                        <span class="chladni-badge chladni-freq" id="chladniFreq">— Гц</span>
-                        <span class="chladni-badge chladni-pattern-badge"><select id="chladniPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
-                    </div>
-                    <div class="chladni-hud-bottom">
-                        <span class="chladni-badge chladni-status" id="chladniStatus">Узор ждёт звук</span>
-                        <span class="chladni-badge chladni-amp"><i id="chladniAmpBar"></i><span id="chladniAmp">0%</span></span>
+            <div class="viz-toolbar" id="vizToolbar" role="toolbar" aria-label="Управление визуализацией и раскладкой">
+                <button type="button" class="viz-toggle-btn" id="vizToggleBtn" aria-pressed="false" title="Переключить визуализацию: чакры / узоры по звуку (Хладни и др.)">✦ Узоры по звуку</button>
+                <button type="button" class="top5-side-btn" id="top5SideBtn" title="Куда показывать карточки Топ-5: справа или снизу">Топ-5 ▾ снизу</button>
+                <button type="button" class="chakra-fullscreen-btn" id="chakraCardFullscreenBtn" title="Развернуть чакры">⛶ Полный экран</button>
+            </div>
+            <div class="chakra-stage" id="chakraStage">
+                <div class="chladni-panel" id="chladniPanel">
+                    <canvas id="chladniCanvas" role="img" aria-label="Узор из частиц, построенный по доминирующей частоте звука"></canvas>
+                    <div class="chladni-hud">
+                        <div class="chladni-hud-top">
+                            <span class="chladni-badge chladni-freq" id="chladniFreq">— Гц</span>
+                            <span class="chladni-badge chladni-pattern-badge"><select id="chladniPatternSelect" class="chladni-pattern-select" aria-label="Узор визуализации" title="Выбрать узор"></select></span>
+                        </div>
+                        <div class="chladni-hud-bottom">
+                            <span class="chladni-badge chladni-status" id="chladniStatus">Узор ждёт звук</span>
+                            <span class="chladni-badge chladni-amp"><i id="chladniAmpBar"></i><span id="chladniAmp">0%</span></span>
+                        </div>
                     </div>
                 </div>
+                <!-- Сюда renderChakraNodes() добавляет 7 кнопок-чакр (в режиме узоров они скрыты) -->
             </div>
         </div>
 
@@ -998,7 +1104,19 @@
                 <input type="range" id="chakraColRatioSlider" min="20" max="85" value="56" step="1">
                 <span class="smooth-val" id="chakraColRatioValue">56%</span>
             </div>
-            <div class="smooth-note">Меньше = шире списки топ-5 · больше = шире колонка с 7 чакрами (действует на широких экранах)</div>
+            <div class="smooth-note">Меньше = шире списки топ-5 · больше = шире колонка с 7 чакрами (на широких экранах и в режиме «Топ-5 справа»)</div>
+            <div class="top5-side-block">
+                <div class="smooth-label">
+                    <label id="top5SideLabel">Карточки «Топ-5» на экране:</label>
+                    <button type="button" class="help-btn" data-help="top5Side" aria-label="Справка: Расположение карточек Топ-5">?</button>
+                </div>
+                <div class="top5-side-grid" id="top5SideGroup" role="group" aria-labelledby="top5SideLabel">
+                    <button type="button" class="top5-side-opt active" data-top5-side="auto" aria-pressed="true" title="Авто: на широких экранах — справа, на узком портретном телефоне — снизу">Авто</button>
+                    <button type="button" class="top5-side-opt" data-top5-side="right" aria-pressed="false" title="Всегда справа от визуализации">Справа</button>
+                    <button type="button" class="top5-side-opt" data-top5-side="below" aria-pressed="false" title="Всегда под визуализацией (две карточки в ряд)">Снизу</button>
+                </div>
+                <div class="smooth-note">«Авто» — справа на широких экранах и снизу на телефоне в портретной ориентации. Быстро переключить можно кнопкой «Топ-5 ▸/▾» над визуализацией.</div>
+            </div>
         </div>
 
         <div class="smooth-box">
@@ -1176,8 +1294,13 @@
 const PARAM_HELP = {
     chakraColRatio: {
         title: 'Ширина колонки чакр (%)',
-        body: 'Определяет, сколько места по горизонтали занимает вертикальная шкала из 7 чакр относительно карточек «Топ-5». На узких экранах (до 640px) колонки автоматически перестраиваются: чакры сверху, карточки топ-5 рядом снизу.',
+        body: 'Определяет, сколько места по горизонтали занимает колонка визуализации (7 чакр или узоры по звуку), когда карточки «Топ-5» находятся справа от неё. В режиме «Топ-5 снизу» и в портретной ориентации телефона колонка занимает всю ширину.',
         rec: 'Рекомендуется: 50–60% (по умолчанию 56%). Меньше — если важнее читать списки; больше — для визуальной практики.'
+    },
+    top5Side: {
+        title: 'Расположение карточек «Топ-5»',
+        body: 'Куда выводить две карточки рейтингов: справа от визуализации (как на широком экране) или снизу под ней (две карточки в ряд). «Авто» выбирает справа на мониторе и снизу на телефоне в портретной ориентации. Кнопка «Топ-5 ▸ справа / ▾ снизу» над визуализацией переключает положение в один клик и запоминается вместе с настройками.',
+        rec: 'Для телефона в портретной ориентации удобнее «Справа», если хотите видеть крупную визуализацию и рейтинг одновременно; «Снизу» — если важнее широкий узор и крупные чакры.'
     },
     freqSmooth: {
         title: 'Плавность частоты (мс)',
@@ -1715,7 +1838,8 @@ const DEFAULT_SETTINGS = {
     glowChakras: true,
     vizMode: 'chakras',
     vizPattern: 'chladni',
-    chladniPalette: 'rainbow'
+    chladniPalette: 'rainbow',
+    top5Side: 'auto'
 };
 const SETTINGS_LIMITS = {
     chakraColRatio: [20, 85],
@@ -1747,6 +1871,7 @@ function sanitizeSettings(raw) {
     if (['chakras', 'chladni'].includes(raw.vizMode)) out.vizMode = raw.vizMode;
     if (['chladni', 'grid', 'polar', 'harmonic', 'star', 'spiral', 'hexagonal', 'voronoi', 'lissajous'].includes(raw.vizPattern)) out.vizPattern = raw.vizPattern;
     if (['rainbow', 'cyan', 'gold', 'fire', 'earth', 'white', 'fade', 'spread', 'split', 'fan', 'ripples', 'comet'].includes(raw.chladniPalette)) out.chladniPalette = raw.chladniPalette;
+    if (['auto', 'right', 'below'].includes(raw.top5Side)) out.top5Side = raw.top5Side;
     return out;
 }
 
@@ -1797,6 +1922,7 @@ function syncSettingsUI() {
     $('vizMode').value = settings.vizMode;
     $('chladniPalette').value = settings.chladniPalette;
     if (typeof syncVizPatternUI === 'function') syncVizPatternUI();
+    if (typeof applyTop5SideUI === 'function') applyTop5SideUI();
 }
 
 // Применяет FFT к работающему анализатору «на лету»
@@ -1893,8 +2019,10 @@ let isRunning = false;   // идёт ли обработка сигнала
 let micActive = false;   // захвачен ли микрофон (поток жив)
 let isStarting = false;  // защита от двойного запуска
 let paused = false;      // сессия на паузе: микрофон отпущен, «Продолжить»/«СТАРТ» вернут её с того же места
+let pausedByHidden = false; // пауза сработала сама при уходе со вкладки — вернувшись, продолжим автоматически
 let audioCtx = null, mediaStream = null, source = null, analyser = null, zeroGain = null;
 let rafId = null, elapsedMs = 0, runStartMs = 0;
+let lastLoopAt = 0;      // метка последнего кадра analyzeFrame (для сторожа rAF-цепочки)
 let wakeLock = null;
 
 let rawBuckets = {};                  // округлённая частота → { duration, freqSum }
@@ -2249,15 +2377,23 @@ function analyzeFrame(now, dt) {
 }
 
 function loop() {
-    if (!isRunning || !analyser || !audioCtx) return;
-    const now = performance.now();
-    if (now - lastAnalyzeTime >= ANALYZE_INTERVAL_MS) {
-        const dt = lastAnalyzeTime ? Math.min(0.25, (now - lastAnalyzeTime) / 1000) : 0.016;
-        lastAnalyzeTime = now;
-        analyzeFrame(now, dt);
+    if (!isRunning || !analyser || !audioCtx) { rafId = null; return; }
+    lastLoopAt = performance.now();
+    try {
+        const now = lastLoopAt;
+        if (now - lastAnalyzeTime >= ANALYZE_INTERVAL_MS) {
+            const dt = lastAnalyzeTime ? Math.min(0.25, (now - lastAnalyzeTime) / 1000) : 0.016;
+            lastAnalyzeTime = now;
+            analyzeFrame(now, dt);
+        }
+        updateTimer();
+    } catch (err) {
+        // Единичный сбой кадра не должен обрывать цепочку requestAnimationFrame
+        console.warn('Кадр анализа пропущен:', err);
+    } finally {
+        if (isRunning && analyser && audioCtx) rafId = requestAnimationFrame(loop);
+        else rafId = null;
     }
-    updateTimer();
-    rafId = requestAnimationFrame(loop);
 }
 
 // ===================== АУДИО И СОСТОЯНИЯ =====================
@@ -2371,14 +2507,23 @@ function updateButtons() {
     else pauseBtn.textContent = 'Ⅱ ПАУЗА';
 }
 
+const PHRASE_PAUSED = {
+    hidden: 'Анализ приостановлен: вкладка была неактивна',
+    reconnect: 'Микрофон переподключается…',
+    user: 'Пауза · нажмите «Продолжить» или СТАРТ'
+};
+
 function resumeProcessing() {
     if (isRunning || !micActive || !analyser) return;
     isRunning = true;
     paused = false;
+    pausedByHidden = false;
     runStartMs = performance.now();
     lastAnalyzeTime = 0;
     lastDashboardTime = 0;
+    lastLoopAt = 0;
     lastDashboardSignature = '';
+    if (rafId) { try { cancelAnimationFrame(rafId); } catch (err) {} rafId = null; }
     resumeAudioContext();
     acquireWakeLock();
     updateButtons();
@@ -2396,9 +2541,7 @@ function pauseProcessing(reason = 'user') {
     releaseWakeLock();
     updateDurationDashboard(true);
     updateTimer(true);
-    setReadout('ПАУЗА', reason === 'hidden'
-        ? 'Анализ приостановлен: вкладка была неактивна'
-        : 'Пауза · нажмите «Продолжить»');
+    setReadout('ПАУЗА', PHRASE_PAUSED[reason] || PHRASE_PAUSED.user);
     updateButtons();
     updateDiagnostic();
 }
@@ -2407,6 +2550,7 @@ function pauseProcessing(reason = 'user') {
 // Измерения сохраняются — «Продолжить» или «СТАРТ» возобновят сессию с того же места.
 function pauseSession(reason = 'user') {
     if (!isRunning) return;
+    pausedByHidden = reason === 'hidden';
     pauseProcessing(reason);
     paused = true;
     releaseMic();
@@ -2414,8 +2558,7 @@ function pauseSession(reason = 'user') {
     clearChakraGlow();
     setText($('mobileLiveFreq'), '— — —');
     setText($('chakraOnlyFreq'), '— — —');
-    if (reason === 'hidden') setReadout('ПАУЗА', 'Анализ приостановлен: вкладка была неактивна');
-    else setReadout('ПАУЗА', 'Пауза · нажмите «Продолжить» или СТАРТ');
+    setReadout('ПАУЗА', PHRASE_PAUSED[reason] || PHRASE_PAUSED.user);
     updateButtons();
     updateDiagnostic();
     syncChladniActivity();
@@ -2443,6 +2586,7 @@ async function startMic() {
         resumeProcessing();
     } catch (err) {
         isStarting = false;
+        pausedByHidden = false;
         releaseMic();
         updateDiagnostic('ошибка микрофона — ' + describeMicError(err));
         if (wasPaused) setReadout('ПАУЗА', 'Не удалось возобновить · нажмите «Продолжить»');
@@ -2456,6 +2600,7 @@ async function startMic() {
 function stopAll() {
     if (isRunning) pauseProcessing('user');
     paused = false;
+    pausedByHidden = false;
     releaseMic();
     releaseWakeLock();
     clearChakraGlow();
@@ -2475,6 +2620,7 @@ function resetAll() {
     const shouldRestart = wasRunning || paused;
     if (isRunning) pauseProcessing('user');
     paused = false;
+    pausedByHidden = false;
 
     elapsedMs = 0;
     lastTimerSecond = -1;
@@ -2506,15 +2652,47 @@ function resetAll() {
     syncChladniActivity(true);
 }
 
-// Автопауза при уходе со вкладки: rAF останавливается, поэтому и таймер должен остановиться
+// Автопауза при уходе со вкладки: rAF останавливается, поэтому и таймер должен остановиться.
+// Когда пользователь возвращается, сессия, поставленная на паузу автоматически, продолжается сама.
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isRunning) pauseSession('hidden');
+    if (document.hidden) {
+        if (isRunning) pauseSession('hidden');
+    } else if (pausedByHidden && paused && !isRunning && !isStarting) {
+        pausedByHidden = false;
+        startMic();
+    }
 });
 
 // При закрытии/уходе со страницы обязательно отпускаем микрофон
 window.addEventListener('pagehide', () => {
     if (micActive || isRunning) stopAll();
 });
+
+// Сторож живучести: если цепочка кадров анализа или визуализации оборвалась (редкий сбой,
+// исключение, засыпание экрана, сбой потока микрофона) — перезапускает её, пока сессия
+// активна и вкладка видима. Не даёт фигурам «замереть» на одном кадре.
+setInterval(() => {
+    if (!isRunning || document.hidden) return;
+    const now = performance.now();
+    if (audioCtx && audioCtx.state !== 'running' && audioCtx.state !== 'closed') resumeAudioContext();
+    if (micActive && mediaStream) {
+        const tracks = mediaStream.getAudioTracks ? mediaStream.getAudioTracks() : [];
+        if (!tracks.length || tracks.every(t => t.readyState === 'ended')) {
+            pauseSession('reconnect');
+            startMic();
+            return;
+        }
+    }
+    if (!rafId || now - lastLoopAt > 2500) {
+        if (rafId) { try { cancelAnimationFrame(rafId); } catch (err) {} }
+        lastLoopAt = now;
+        rafId = requestAnimationFrame(loop);
+    }
+    if (typeof chladniTick === 'function' && !chladniRaf && typeof getActiveChladniViews === 'function' && getActiveChladniViews().length) {
+        chladniLastTs = 0;
+        chladniRaf = requestAnimationFrame(chladniTick);
+    }
+}, 1000);
 
 // ===================== УЗОРЫ ПО ЗВУКУ (визуализация, как на cymavis.com) =====================
 // Порт движка cymavis.com: 9 «настроек» узора (tuning mode) — Хладни, сетка, полярный,
@@ -2884,13 +3062,64 @@ class CymaEngine {
         p.vx = 0; p.vy = 0; p.edge = 0; p.settled = false; p.intensity *= 0.4;
     }
 
+    // После смены формы «песочницы» (квадрат ↔ круг/гексагон) переводим частицы в новую
+    // фундаментальную область, сохраняя их распределение и скорость
+    remapParticles(prevShape) {
+        const a = this.region, shape = this.shape;
+        if (a < 1 || !this.particles.length) return;
+        for (const p of this.particles) {
+            p.edge = 0;
+            if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { this.reseed(p); p.intensity = Math.max(0.2, p.intensity || 0.2); continue; }
+            if (prevShape === 'square' && shape !== 'square') {
+                // треугольник 0 ≤ x ≤ y ≤ a → сектор 0…30° с радиусом ≤ 0.95a
+                const u = p.x / a, v = p.y / a;
+                const theta = Math.min(Math.PI / 6, Math.atan2(Math.max(0, u), Math.max(0, v)));
+                const rn = Math.min(0.95, Math.hypot(u, v) / Math.SQRT2);
+                p.x = rn * a * Math.cos(theta);
+                p.y = rn * a * Math.sin(theta);
+            } else if (prevShape !== 'square' && shape === 'square') {
+                // сектор → треугольник 0 ≤ x ≤ y ≤ a
+                const r = Math.hypot(p.x, p.y) / a;
+                let theta = Math.atan2(p.y, p.x);
+                if (!Number.isFinite(theta)) theta = 0;
+                theta = clamp(theta, 0, Math.PI / 6);
+                const rn = Math.min(1, Math.max(0, r)) * 0.95;
+                const t = theta / (Math.PI / 6);
+                p.y = rn * a;
+                p.x = rn * a * t * 0.5;
+            }
+            if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { this.reseed(p); continue; }
+            this.keepInFundamentalRegion(p);
+        }
+    }
+
     resize(width, height) {
+        const prevRegion = this.region;
         this.width = width;
         this.height = height;
         this.plate = Math.max(40, 2 * Math.floor(Math.min(width, height) * VIZ_PLATE_SCALE / 2));
         this.region = 0.46 * Math.min(width, height);
         // Как на cymavis: частиц = ceil(N / 4), где N = 800 на узких экранах (< 768 px) и 2000 на широких
-        this.initializeParticles(Math.ceil((width < 768 ? 800 : 2000) / 4));
+        const targetCount = Math.ceil((width < 768 ? 800 : 2000) / 4);
+        if (!this.particles.length || prevRegion < 1) {
+            this.initializeParticles(targetCount);
+            return;
+        }
+        // Сохраняем «песок» при изменении размера (поворот экрана, адресная строка, смена раскладки):
+        // координаты масштабируются вместе с областью, частицы не пересоздаются и узор не пропадает
+        const ratio = this.region / prevRegion;
+        if (Math.abs(ratio - 1) > 1e-3) {
+            for (const p of this.particles) { p.x *= ratio; p.y *= ratio; }
+        }
+        while (this.particles.length < targetCount) {
+            const p = { x: 0, y: 0, vx: 0, vy: 0, age: 1000 * Math.random(), intensity: 0.25, energy: 0, settled: false, size: 0.6 + 0.8 * Math.random(), edge: 0 };
+            this.reseed(p);
+            p.intensity = 0.25;
+            this.particles.push(p);
+        }
+        if (this.particles.length > targetCount) this.particles.length = targetCount;
+        this.count = targetCount;
+        for (const p of this.particles) this.keepInFundamentalRegion(p);
     }
 
     clearTrail() {
@@ -2907,17 +3136,29 @@ class CymaEngine {
         if (CHLADNI_PALETTES[key]) this.palette = key;
     }
 
-    // Смена узора: пересоздаём частицы под новую форму (квадрат / круг / гексагон)
+    // Смена узора: частицы и след сохраняются, узор плавно «перетекает» в новый (без мельтешения)
     setTuningMode(mode) {
         if (!VIZ_PATTERNS[mode] || mode === this.tuningMode) return;
+        const prevShape = this.shape;
         this.tuningMode = mode;
         const n = vizFigureCount(mode);
         const f = clamp(this.frequency, 20, 5000);
         this.figure = n ? vizFigureIndex(f, -1, n) : vizDiscreteKey(mode, f);
         if (this.width > 0 && this.height > 0) {
-            this.initializeParticles(this.count || Math.ceil((this.width < 768 ? 800 : 2000) / 4));
+            if (!this.particles.length) {
+                this.initializeParticles(this.count || Math.ceil((this.width < 768 ? 800 : 2000) / 4));
+            } else if (prevShape !== this.shape) {
+                this.remapParticles(prevShape);
+            }
         }
-        this.clearTrail();
+        // Мягкая «встряска» вместо пересоздания частиц и очистки следа: яркость не проваливается в ноль
+        for (const p of this.particles) {
+            p.vx += (Math.random() - 0.5) * 0.8;
+            p.vy += (Math.random() - 0.5) * 0.8;
+            p.settled = false;
+            p.edge = 0;
+            p.intensity = Math.max(0.25, p.intensity * 0.75);
+        }
     }
 
     setFrequency(freq, kick = 1) {
@@ -2932,7 +3173,7 @@ class CymaEngine {
             p.vx += (Math.random() - 0.5) * 3 * kick;
             p.vy -= (1 + 2 * Math.random()) * kick;
             p.settled = false;
-            p.intensity *= 1 - 0.65 * kick;
+            p.intensity *= 1 - 0.35 * kick;
         }
     }
 
@@ -3190,6 +3431,9 @@ const chladniState = {
 const chladniViews = { main: null, full: null };
 let chladniRaf = null;
 let chladniLastTs = 0;
+// Сколько миллисекунд без нового пика визуализация продолжает «слышать» последний сигнал:
+// короткие провалы громкости между вдохами/ударами чаши не должны гасить и останавливать узор
+const CHLADNI_SIGNAL_HOLD_MS = 1600;
 
 // Вызывается из analyzeFrame() на каждом кадре анализа
 function updateChladniSignal(dominant, nowPerf) {
@@ -3199,9 +3443,9 @@ function updateChladniSignal(dominant, nowPerf) {
         chladniState.shownFreq = dominant.freq;
         chladniState.targetAmp = 0.35 + 0.65 * lvl;
         chladniState.lastPeakAt = nowPerf;
-    } else {
-        chladniState.targetAmp = 0;
     }
+    // Нет пика в этом кадре — не обнуляем цель: последняя частота и амплитуда удерживаются,
+    // пока не истечёт окно CHLADNI_SIGNAL_HOLD_MS (см. chladniTick / updateChladniHud)
 }
 
 function resetChladniState() {
@@ -3292,7 +3536,8 @@ function updateChladniHud(view) {
 
     let status;
     if (isRunning) {
-        const alive = chladniState.targetAmp > 0 && (performance.now() - chladniState.lastPeakAt < 900);
+        const alive = chladniState.targetAmp > 0 && chladniState.targetFreq > 20
+            && (performance.now() - chladniState.lastPeakAt < CHLADNI_SIGNAL_HOLD_MS);
         status = alive ? 'Звук строит узор' : 'Слушаю микрофон…';
     } else if (paused) {
         status = 'Пауза · нажмите «Продолжить»';
@@ -3312,43 +3557,55 @@ function drawChladniStatic(view, forceSettle = false) {
 
 function chladniTick(ts) {
     chladniRaf = null;
-    const views = getActiveChladniViews();
-    if (!views.length) return;
-    if (!isRunning) {
-        // Пауза / остановка: рисуем один статичный кадр и выходим из цикла
-        for (const view of views) drawChladniStatic(view, false);
-        return;
-    }
-    const dt = chladniLastTs ? Math.min(0.1, (ts - chladniLastTs) / 1000) : 1 / 60;
-    chladniLastTs = ts;
-    const nowPerf = performance.now();
-    const alive = chladniState.targetFreq > 20 && (nowPerf - chladniState.lastPeakAt < 800);
-    const targetAmp = alive ? chladniState.targetAmp : 0;
+    try {
+        const views = getActiveChladniViews();
+        if (!views.length) { chladniLastTs = 0; return; }
+        if (!isRunning) {
+            // Пауза / остановка: рисуем один статичный кадр и выходим из цикла
+            for (const view of views) drawChladniStatic(view, false);
+            chladniLastTs = 0;
+            return;
+        }
+        const dt = chladniLastTs ? Math.min(0.1, Math.max(0, (ts - chladniLastTs) / 1000)) : 1 / 60;
+        chladniLastTs = ts;
+        const nowPerf = performance.now();
+        const alive = chladniState.targetFreq > 20 && chladniState.targetAmp > 0
+            && (nowPerf - chladniState.lastPeakAt < CHLADNI_SIGNAL_HOLD_MS);
+        const targetAmp = alive ? chladniState.targetAmp : 0;
 
-    for (const view of views) {
-        resizeChladniView(view);
-        if (!view.cssW) continue;
-        view.needsSettle = false;
-        const eng = view.engine;
-        if (alive) eng.setFrequency(chladniState.targetFreq, 0.18);
-        const k = Math.min(1, dt * 7);
-        eng.amplitude += (targetAmp - eng.amplitude) * k;
-        if (targetAmp === 0 && eng.amplitude < 0.002) eng.amplitude = 0;
-        // Фиксированный шаг симуляции 1/60 с (не зависит от частоты обновления экрана)
-        view.acc += dt;
-        let steps = 0;
-        while (view.acc >= 1 / 60 && steps < 3) {
-            eng.update();
-            view.acc -= 1 / 60;
-            steps++;
+        for (const view of views) {
+            resizeChladniView(view);
+            if (!view.cssW) continue;
+            view.needsSettle = false;
+            const eng = view.engine;
+            if (alive) eng.setFrequency(chladniState.targetFreq, 0.18);
+            // Быстрый отклик на звук, но плавное затухание при паузах: узор не «схлопывается» в ноль
+            const rate = targetAmp > eng.amplitude ? 8.5 : 0.9;
+            const k = 1 - Math.exp(-dt * rate);
+            eng.amplitude += (targetAmp - eng.amplitude) * k;
+            if (targetAmp === 0 && eng.amplitude < 0.003) eng.amplitude = 0;
+            // Фиксированный шаг симуляции 1/60 с (не зависит от частоты обновления экрана)
+            view.acc += dt;
+            let steps = 0;
+            while (view.acc >= 1 / 60 && steps < 3) {
+                eng.update();
+                view.acc -= 1 / 60;
+                steps++;
+            }
+            if (view.acc > 0.08) view.acc = 0;
+            if (steps > 0) {
+                eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
+                updateChladniHud(view);
+            }
         }
-        if (view.acc > 0.08) view.acc = 0;
-        if (steps > 0) {
-            eng.render(view.ctx, view.cssW, view.cssH, view.dpr);
-            updateChladniHud(view);
+    } catch (err) {
+        // Сбой одного кадра не должен обрывать цикл визуализации
+        console.warn('Кадр визуализации пропущен:', err);
+    } finally {
+        if (isRunning && getActiveChladniViews().length) {
+            chladniRaf = requestAnimationFrame(chladniTick);
         }
     }
-    chladniRaf = requestAnimationFrame(chladniTick);
 }
 
 // Запускает/останавливает цикл визуализации и рисует статичные кадры в зависимости от состояния
@@ -3461,6 +3718,60 @@ function openFullscreenViz() {
     else openModal($('chakraOnlyOverlay'), $('chakraCardFullscreenBtn'));
 }
 
+// ---------- РАСПОЛОЖЕНИЕ КАРТОЧЕК «ТОП-5»: СПРАВА / СНИЗУ ----------
+const TOP5_SIDE_KEYS = ['auto', 'right', 'below'];
+const top5AutoBelowMq = (typeof window.matchMedia === 'function')
+    ? window.matchMedia('(max-width: 640px) and (min-height: 520px)')
+    : null;
+
+function top5Pref() {
+    return TOP5_SIDE_KEYS.includes(settings.top5Side) ? settings.top5Side : 'auto';
+}
+
+function top5EffectiveSide() {
+    const pref = top5Pref();
+    if (pref === 'right' || pref === 'below') return pref;
+    return (top5AutoBelowMq && top5AutoBelowMq.matches) ? 'below' : 'right';
+}
+
+function applyTop5SideUI() {
+    const pref = top5Pref();
+    const side = top5EffectiveSide();
+    const grid = $('mainGrid');
+    if (grid) {
+        grid.classList.toggle('top5-right', side === 'right');
+        grid.classList.toggle('top5-below', side === 'below');
+        grid.dataset.top5Side = pref;
+        grid.dataset.top5SideEffective = side;
+    }
+    const quick = $('top5SideBtn');
+    if (quick) {
+        setText(quick, side === 'right' ? 'Топ-5 ▸ справа' : 'Топ-5 ▾ снизу');
+        quick.title = side === 'right'
+            ? 'Карточки «Топ-5» сейчас справа · нажмите, чтобы перенести вниз'
+            : 'Карточки «Топ-5» сейчас снизу · нажмите, чтобы перенести вправо';
+    }
+    document.querySelectorAll('.top5-side-opt').forEach(btn => {
+        const active = btn.dataset.top5Side === pref;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+}
+
+function setTop5Side(pref) {
+    const next = TOP5_SIDE_KEYS.includes(pref) ? pref : 'auto';
+    settings.top5Side = next;
+    saveSettings();
+    applyTop5SideUI();
+    // Раскладка изменилась → пересчитываем размеры холста; на паузе перерисовываем статичный кадр
+    for (const view of getActiveChladniViews()) resizeChladniView(view);
+    if (!chladniRaf) syncChladniActivity(false);
+}
+
+function toggleTop5Side() {
+    setTop5Side(top5EffectiveSide() === 'right' ? 'below' : 'right');
+}
+
 // ---------- Обработчики визуализации ----------
 // Бейджи-селекты узора в HUD карточки и полноэкранного режима
 function initPatternSelects() {
@@ -3499,7 +3810,16 @@ $('chladniPalette').addEventListener('change', e => {
 
 $('exitChladniBtn').addEventListener('click', closeChladniOverlay);
 
+$('top5SideBtn').addEventListener('click', toggleTop5Side);
+
+$('top5SideGroup').addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('.top5-side-opt') : null;
+    if (!btn || !btn.dataset.top5Side) return;
+    setTop5Side(btn.dataset.top5Side);
+});
+
 window.addEventListener('resize', () => {
+    applyTop5SideUI();
     for (const view of getActiveChladniViews()) {
         if (resizeChladniView(view)) view.needsSettle = true;
     }
@@ -3753,7 +4073,7 @@ $('clearBowlLog').addEventListener('click', () => {
 });
 
 // ===================== ИНИЦИАЛИЗАЦИЯ =====================
-renderChakraNodes('chakraColumn', 'chakraNode', chakraEls.main);
+renderChakraNodes('chakraStage', 'chakraNode', chakraEls.main);
 renderChakraNodes('chakraOnlyColumn', 'chakraOnlyNode', chakraEls.full);
 bindRankingTooltips('favorableDurationRanking');
 syncSettingsUI();
